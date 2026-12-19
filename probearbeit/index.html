@@ -1,0 +1,836 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Probearbeit Dreiecke und Vierecke</title>
+<meta name="claude:search" content="Probeklassenarbeit zu Flächen von Rechteck, Parallelogramm, Dreieck, Trapez und zusammengesetzten Figuren für Klasse 7 in drei Anspruchsniveaus. Schüler schreiben auf Zeit, korrigieren ihre Rechenwege selbst mit Musterlösungen und bekommen eine Notenprognose mit Übungsempfehlungen für den Trainer. Piratenschiff-Design mit weißen Aufgabenkarten.">
+<link rel="apple-touch-icon" href="https://frauklugmann.github.io/trainer/apple-touch-icon.png">
+<style>
+/* Layout wie Trainer Prozentrechnung: Levelspiel an Deck des Piratenschiffs. Startseite = Level-Pfad (Schatzkarten-Weg), Spielfeld = weiße Aufgabenkarte */
+:root{
+  color-scheme:dark;
+  --holz1:#3a2414; --holz2:#2e1c10; --holz3:#24160c;
+  --text:#ffffff; --leise:#ecd9b8; --glas:rgba(255,255,255,.08); --glasrand:rgba(255,255,255,.22);
+  --gold:#ffd54a; --goldd:#f29a00; --gruen:#14a394; --gruend:#0a6b61;
+  --karte:#ffffff; --tinte:#111111; --ok:#1b7a3e; --okbg:#e3f5e9; --err:#b3261e; --errbg:#fdecea;
+  --dunkel:#3b2412;
+  --font:Arial,"Liberation Sans",Helvetica,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--holz2)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:var(--font);font-size:18px;line-height:1.45;
+  background:
+   radial-gradient(700px 380px at 90% -5%,rgba(255,190,90,.30) 0%,transparent 60%),
+   radial-gradient(600px 360px at 5% 105%,rgba(20,184,166,.20) 0%,transparent 60%),
+   repeating-linear-gradient(0deg,rgba(0,0,0,.38) 0 3px,transparent 3px 66px),
+   repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 2px,transparent 2px 11px),
+   linear-gradient(180deg,var(--holz1) 0%,var(--holz2) 55%,var(--holz3) 100%);background-attachment:fixed;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 28px}
+#himmel{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.schule{font-size:.75rem;letter-spacing:.14em;color:var(--leise)}
+h1{margin:2px 0 0;font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.1}
+h1 span{color:var(--gold)}
+.zaehler{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 16px;font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums;transition:transform .25s}
+.zaehler svg{width:28px;height:28px}
+.zaehlwerk{display:flex;gap:10px;flex-wrap:wrap}
+.bonus{display:inline-flex;align-items:center;gap:3px;font-size:.85rem;font-weight:700;color:var(--dunkel);background:#ffe98a;border-radius:999px;padding:2px 9px}
+.topf{display:flex;align-items:center;gap:6px;justify-content:center;color:var(--dunkel);font-size:.95rem}
+.topf i{width:16px;height:16px;border-radius:50%;border:2px solid #f2a900;display:inline-block}
+.topf i.voll{background:#ffd23f}
+.topf svg{width:30px;height:30px}
+.mflug{position:fixed;left:50%;top:45%;width:200px;height:200px;margin:-100px 0 0 -100px;z-index:50;pointer-events:none;perspective:600px}
+.mflug svg{width:100%;height:100%;filter:drop-shadow(0 0 22px rgba(255,213,74,.9))}
+.zaehler.puls{transform:scale(1.25);box-shadow:0 0 30px rgba(255,213,74,.7)}
+.sub{color:#f3e6cf;margin:0}
+#app{display:flex;flex-direction:column;gap:18px}
+/* Level-Pfad (gestrichelter Weg wie auf einer Schatzkarte) */
+.levels{position:relative;display:flex;flex-direction:column;gap:20px;padding-left:66px}
+.levels:before{content:"";position:absolute;left:28px;top:36px;bottom:36px;border-left:4px dashed rgba(217,71,43,.8)}
+.lv{position:relative;border-radius:20px;padding:16px 20px;background:var(--glas);border:1.5px solid var(--glasrand)}
+.lv .badge{position:absolute;left:-66px;top:14px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.5rem;background:#6b4426;border:3px solid rgba(255,255,255,.35)}
+.lv.aktiv{background:linear-gradient(135deg,rgba(255,213,74,.16),rgba(20,184,166,.14));border:2px solid var(--gold);box-shadow:0 0 40px rgba(255,213,74,.22)}
+.lv.aktiv .badge{background:var(--gold);color:var(--dunkel);border-color:#fff}
+.lv.zu{opacity:.62}
+.lvkopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tag{font-size:.8rem;letter-spacing:.18em;color:var(--gold);font-weight:700}
+.lvkopf h2{margin:2px 0 0;font-size:1.45rem;text-wrap:balance}
+.lv.zu h2{color:#e8d6bd}
+.klein{font-size:.85rem;color:var(--leise)}
+.zahl{display:flex;align-items:center;gap:6px;color:#f7ecd9;font-size:.95rem}
+.zahl svg{width:20px;height:20px}
+.bahn{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.bahn .linie{position:absolute;left:12.5%;right:12.5%;top:41px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}
+.bahn .linie i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;min-width:0}
+.kreis{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;font-weight:800;background:#6b4426;border:4px solid rgba(255,255,255,.3);color:#fff;padding:0;cursor:pointer}
+.node.fertig .kreis{background:radial-gradient(circle at 35% 30%,#ffe98a,#f5b400);color:#5a3b00;border-color:#fff3c4}
+.node.jetzt .kreis{background:#fff;color:var(--dunkel);border-color:var(--gold);box-shadow:0 0 0 8px rgba(255,213,74,.25),0 0 30px rgba(255,213,74,.7);animation:puls 2s ease-in-out infinite}
+.node.zu .kreis{background:#3a2616;color:#b39a7a;cursor:not-allowed}
+@keyframes puls{50%{box-shadow:0 0 0 14px rgba(255,213,74,.12),0 0 40px rgba(255,213,74,.9)}}
+.node b{font-size:1rem}
+.sterne{display:flex;gap:3px}
+.sterne svg{width:28px;height:28px}
+.btn{font:inherit;cursor:pointer;border:0;background:var(--gruen);color:#fff;font-weight:800;font-size:1rem;border-radius:999px;padding:9px 22px;box-shadow:0 5px 0 var(--gruend);touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gruend)}
+.btn.hell{background:rgba(255,255,255,.14);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.btn.gold{background:var(--gold);color:var(--dunkel);box-shadow:0 5px 0 #b88a00}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.boss{background:linear-gradient(135deg,rgba(220,60,60,.22),rgba(255,213,74,.10));border:1.5px dashed rgba(255,120,120,.7)}
+.boss .badge{background:#7a1f2b}
+.boss.aktiv{border:2px solid #ff7a7a;box-shadow:0 0 40px rgba(255,90,90,.3)}
+.boss.aktiv .badge{background:#d23a3a;color:#fff}
+.bossrow{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap}
+.master{background:linear-gradient(135deg,rgba(20,184,166,.22),rgba(255,213,74,.08));border:1.5px dashed rgba(20,184,166,.85)}
+.master .badge{background:#0d7f73;font-size:1.25rem}
+.master .tag{color:#5eead4}
+details{border:1.5px dashed var(--glasrand);border-radius:12px;padding:8px 14px;color:var(--leise)}
+summary{cursor:pointer}
+.lehrer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+input[type=text]{font:inherit;border:2px solid var(--glasrand);background:rgba(0,0,0,.25);color:#fff;border-radius:10px;padding:8px 12px;width:12em;max-width:100%}
+.msg{font-size:.9rem}
+/* Spielfeld */
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.bar .titel{font-weight:700}
+.bar .titel small{display:block;font-weight:400;color:var(--leise);font-size:.85rem}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.dot.ok{background:#3fd08a;border-color:#3fd08a} .dot.err{background:#ff6b6b;border-color:#ff6b6b} .dot.now{border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
+.dot.gelb{background:#ffd54a;border-color:#ffd54a}
+.card{position:relative;background:var(--karte);color:var(--tinte);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.frage{font-size:1.3rem;font-weight:700;margin:0}
+.fig{display:flex;justify-content:center}
+.fig svg{width:100%;max-width:460px;height:auto}
+.fig svg.mess{width:auto;max-width:none}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.opts button{font:inherit;cursor:pointer;padding:14px 10px;font-size:1.1rem;font-weight:700;border:2.5px solid var(--dunkel);border-radius:14px;background:#fff;color:var(--dunkel);box-shadow:0 4px 0 var(--dunkel);touch-action:manipulation}
+.opts button:disabled{cursor:default}
+.opts button.richtig{background:var(--okbg);border-color:var(--ok);color:var(--ok);box-shadow:0 4px 0 var(--ok)}
+.opts button.falsch{background:var(--errbg);border-color:var(--err);color:var(--err);box-shadow:0 4px 0 var(--err)}
+.opts button.gelb{background:#FFF3B0;border-color:#C99700;color:#7a5a00;box-shadow:0 4px 0 #C99700}
+.fb{padding:12px 16px;font-weight:700;border-radius:12px}
+.fb.ok{background:var(--okbg);color:var(--ok)} .fb.err{background:var(--errbg);color:var(--err)}
+.fb.hinweis{background:#FFF3B0;color:#7a5a00}
+.fb > span{display:block;font-weight:400;color:var(--tinte);margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.ende{align-items:center;text-align:center}
+.ende .gross{display:flex;gap:10px}
+.ende .gross svg{width:64px;height:64px}
+.ende .frage{color:var(--dunkel)}
+.form{display:flex;flex-direction:column;gap:16px;font-size:1.25rem}
+.glx{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.glx > span:first-child{font-weight:700}
+.form input.fx{font:inherit;font-size:1.25rem;width:6em;text-align:center;border:2.5px solid var(--dunkel);border-radius:12px;padding:6px;color:#111;background:#fff}
+.form input.fx.gelb{background:#FFF3B0;border-color:#C99700}
+.form input.fx.gut{background:var(--okbg);border-color:var(--ok)}
+.form input.fx.schlecht{background:var(--errbg);border-color:var(--err)}
+.form .einheit{font-weight:700}
+/* Einheiten-Knöpfe */
+.ewahl{display:inline-flex;gap:6px;flex-wrap:wrap}
+.eb{font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;min-width:3.2em;border:2.5px solid var(--dunkel);border-radius:10px;background:#fff;color:var(--dunkel);padding:6px 10px;box-shadow:0 3px 0 var(--dunkel);touch-action:manipulation}
+.eb.an{background:#14b8a6;border-color:#0d7f73;color:#fff;box-shadow:0 3px 0 #0d7f73}
+.ewahl.gelb .eb.an{background:#FFF3B0;border-color:#C99700;color:#7a5a00;box-shadow:0 3px 0 #C99700}
+.ewahl.gut .eb.an{background:var(--okbg);border-color:var(--ok);color:var(--ok);box-shadow:0 3px 0 var(--ok)}
+.ewahl.schlecht .eb.an{background:var(--errbg);border-color:var(--err);color:var(--err);box-shadow:0 3px 0 var(--err)}
+.eb:disabled{cursor:default}
+/* Produktbeschreibung im Online-Shop */
+.shop{width:100%;max-width:440px;border:2px solid #e3ddd2;border-radius:16px;padding:14px 18px;background:#fbfaf7;color:#111;font-size:1rem;line-height:1.4}
+.shop .tagS{font-size:.72rem;letter-spacing:.14em;color:#0d7f73;font-weight:700}
+.shop h3{margin:4px 0 2px;font-size:1.15rem}
+.shop .preis{color:#d9472b;font-weight:800;font-size:1.25rem}
+.shop ul{margin:8px 0 10px;padding-left:20px}
+.shop .vor{font:inherit;cursor:pointer;border:2px solid #0d7f73;background:#fff;color:#0d7f73;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.9rem;touch-action:manipulation}
+.shop .korb{display:inline-block;background:#e2a21b;color:var(--dunkel);font-weight:700;border-radius:999px;padding:5px 14px;font-size:.9rem}
+/* Sternflug */
+.flug{position:fixed;left:50%;top:45%;width:170px;height:170px;margin:-85px 0 0 -85px;z-index:50;pointer-events:none;filter:drop-shadow(0 0 25px rgba(255,213,74,.9))}
+.glitzer{position:fixed;z-index:49;width:10px;height:10px;border-radius:50%;background:#fff3b0;pointer-events:none;box-shadow:0 0 12px #ffd54a}
+.banner{background:linear-gradient(90deg,var(--gold),#ffe98a);color:var(--dunkel);font-weight:800;border-radius:14px;padding:10px 16px;text-align:center}
+.fuss{text-align:right;color:var(--leise);font-size:.82rem;font-style:italic;margin:6px 0 0}
+.fehlz{font-weight:700;font-size:.95rem;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 14px}
+.fehlz.zuviel{background:#ff6b6b;border-color:#ff6b6b;color:#fff}
+@media (max-width:640px){
+  .bahn{grid-template-columns:repeat(2,minmax(0,1fr))}.bahn .linie{display:none}
+  .levels{padding-left:0}.levels:before{display:none}.lv .badge{position:static;width:44px;height:44px;font-size:1.1rem;margin-bottom:8px}
+  .kreis{width:72px;height:72px;font-size:1.3rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.vor2{font:inherit;cursor:pointer;border:2px solid #0d7f73;background:#fff;color:#0d7f73;border-radius:999px;padding:2px 10px;font-weight:700;font-size:.9rem}
+/* ===== Probearbeit ===== */
+#zur{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(10,8,40,.9);color:#fff;border:1.5px solid rgba(94,228,255,.85);box-shadow:0 0 10px rgba(94,228,255,.45);font:700 14px/1 Arial,sans-serif;text-decoration:none;align-self:flex-start}
+.lhwahl{display:flex;flex-direction:column;gap:18px;padding-left:66px}
+.lv .lvkopf h2{font-size:1.35rem}
+.lv button[disabled]{opacity:.5;cursor:not-allowed}
+.info{background:#fff8dc;color:#3a2f00;border-left:6px solid #d4a017;border-radius:12px;padding:12px 16px;font-size:.95rem}
+details.lehrer{color:var(--leise);font-size:.9rem}
+details.lehrer summary{cursor:pointer}
+details.lehrer .zeile{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+details.lehrer input{width:10em;font-size:1rem}
+.verlauf .balken{display:flex;gap:10px;align-items:flex-end;height:150px;margin:10px 0}
+.bal{flex:0 0 52px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.bfill{width:34px;border-radius:8px 8px 0 0;background:var(--gold)}
+.bfill.n1,.bfill.n2{background:#3ddc97}.bfill.n3{background:#ffd54a}.bfill.n4{background:#ffa64d}.bfill.n5,.bfill.n6{background:#ff6b6b}
+.blab{font-weight:800}.bdat{font-size:.7rem;color:var(--leise);text-align:center}
+.bar{position:sticky;top:0;z-index:20;background:rgba(43,23,69,.96);padding:10px 14px;border-radius:16px;border:1.5px solid var(--glasrand)}
+.aufg{gap:10px}
+.akopf{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #1b2559;padding-bottom:4px}
+.akopf h3{margin:0;font-size:1.25rem;color:#1b2559}.akopf h3 small{font-weight:400;color:#666}
+.pkt{font-weight:700;color:#1b2559;white-space:nowrap;font-size:.9rem}
+.teil{padding:8px 0 4px;border-bottom:1px dashed #c9c9d6}.teil:last-child{border-bottom:0}
+.lab{color:#1b2559}
+.ttext{display:inline;font-size:1.08rem}
+.item{margin:10px 0 2px}
+.itext{font-size:1.05rem;margin-bottom:6px}
+.zeile{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:1.08rem}
+.zeile .fr input{margin-bottom:3px}
+input.eing{width:7em;font-size:1.15rem;padding:6px}
+.einh{font-weight:700}
+select{font:inherit;font-size:1.1rem;border:2.5px solid #1b2559;border-radius:10px;padding:5px 8px;background:#fff;color:#111}
+.wahl{display:flex;flex-wrap:wrap;gap:8px}
+.wbtn{font:inherit;font-size:1rem;cursor:pointer;border:2.5px solid #1b2559;background:#fff;color:#111;border-radius:12px;padding:8px 14px;min-height:44px}
+.wbtn.gew{background:#1b2559;color:#fff}
+.wbtn[disabled]{cursor:default}
+.korr .wbtn.richtig{outline:3px solid #1b7a3e;outline-offset:2px}
+.papier{font-size:.85rem;color:#555;margin-top:8px;font-style:italic}
+.laut{border:0;background:#e8f7fb;border-radius:50%;width:36px;height:36px;font-size:1.1rem;cursor:pointer;margin-left:6px;vertical-align:middle}
+.fig{margin:8px 0}.fig svg{max-width:470px}
+svg.kreis{max-width:220px!important}
+.tab{border-collapse:collapse;margin:8px 0;font-size:1rem}
+.tab th,.tab td{border:1.5px solid #1b2559;padding:5px 12px;text-align:left}.tab th{background:#eef0f8}
+.tab td.leer,.tab th:last-child{min-width:70px}
+.fuchsrech{background:#fff3e6;border:2px dashed #f29a00;border-radius:10px;padding:8px 12px;margin:8px 0;display:inline-block}
+.glg{display:inline-flex;align-items:center;gap:4px}
+input.eing.gut,select.gut{border-color:#1b7a3e;background:#e3f5e9}
+input.eing.schlecht,select.schlecht{border-color:#b3261e;background:#fdecea;color:#b3261e}
+input.eing.blau,select.blau{border-color:#1f5fbf;background:#e6efff;color:#1f5fbf}
+.mk{font-size:.95rem;font-weight:700}.mk.gut{color:#1b7a3e}.mk.schlecht{color:#b3261e}.mk.blau{color:#1f5fbf}
+.hint{background:#fff8dc;border-left:5px solid #d4a017;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:.95rem;color:#3a2f00}
+.loes{background:#f3f6fb;border-radius:10px;padding:8px 12px;margin-top:10px;line-height:1.9}
+.ltitel{font-weight:700;color:#1b2559;font-size:.9rem;margin-bottom:2px}
+.selbst{background:#eefaf4;border-radius:10px;padding:8px 12px;margin-top:8px}
+.hk{display:flex;gap:10px;align-items:center;margin:6px 0;cursor:pointer}
+.hk input{width:24px;height:24px;flex:0 0 auto}
+.hk .pkt{margin-left:auto}
+.zstand{font-size:1.1rem;color:#1b2559}
+.ergebnis .ekopf{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+.etag{font-size:.8rem;letter-spacing:.12em;color:#666;text-transform:uppercase}
+.ergebnis h2{margin:2px 0}
+.epkt{font-size:1.4rem}.epkt b{font-size:2rem;color:#1b2559}.zp{color:#b88a00;font-weight:700}
+.teilp{color:#444}
+.notebox{width:110px;height:110px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.notebox b{font-size:3.4rem;line-height:1}.notebox small{font-size:.85rem}
+.notebox.n1,.notebox.n2{background:#1b9e6a}.notebox.n3{background:#d9a400}.notebox.n4{background:#e07b00}.notebox.n5,.notebox.n6{background:#c0392b}
+.card .klein{color:#555}
+.empf{display:flex;flex-direction:column;gap:10px}
+.emp{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#f6f6fa}
+.amp{flex:0 0 22px;height:22px;border-radius:50%;margin-top:2px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+.emp.rot .amp{background:#e74c3c}.emp.gelb .amp{background:#f1c40f}.emp.gruen .amp{background:#2ecc71}
+.emp.rot{background:#fdecea}.emp.gelb{background:#fff8dc}.emp.gruen{background:#e9f8ef}
+details.gutliste summary,details.alle summary{cursor:pointer;font-weight:700}
+details.alle{display:flex;flex-direction:column;gap:18px}
+details.alle>summary{color:#fff;margin-bottom:12px}
+a.btn{text-decoration:none;display:inline-block}
+@media (max-width:640px){.lhwahl{padding-left:0}.lhwahl .badge{display:none}}
+@media print{
+  html,body{background:#fff!important;color:#000}
+  #himmel,.noprint,#zur,.bar{display:none!important}
+  .card{box-shadow:none;border:1px solid #999;break-inside:auto}
+  .emp,.teil,.hint{break-inside:avoid}
+  .schule{color:#333!important}h1 span{color:#b88a00!important}h1{color:#000}
+  details.alle .card{margin-top:12px}
+  details.alle>summary{display:none}
+  .fuss{color:#000}
+  body{padding:0}
+}
+
+.card{color-scheme:light}
+input.eing:disabled,select:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+input.eing{background:#fff;color:#111;border:2.5px solid #1b2559;border-radius:12px}
+.loes .glg{margin:6px 0}
+details.gutliste summary{color:#1b7a3e}
+.hk input{accent-color:#1b7a3e}
+
+.modal{position:fixed;inset:0;background:rgba(10,5,25,.7);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.mbox{background:#fff;color:#111;border-radius:20px;padding:20px 24px;max-width:460px;font-size:1.1rem}
+.mbox p{margin:0 0 6px}
+.btn.grau{background:#e4e4ee;color:#1b2559;box-shadow:0 5px 0 #b9b9c8}
+
+.okbtn{font:inherit;font-size:.95rem;font-weight:800;cursor:pointer;border:0;border-radius:999px;padding:8px 14px;background:#00a97e;color:#fff;box-shadow:0 3px 0 #00694e;min-height:40px;touch-action:manipulation}
+.okbtn.fest{background:#e4e4ee;color:#1b2559;box-shadow:0 3px 0 #b9b9c8}
+input.eing.fest{background:#eef0f8;border-color:#8a90b5;color:#1b2559}
+.wahl.blink{animation:blink .9s}
+@keyframes blink{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 4px #ffd54a;border-radius:12px}}
+input.eing.breit{width:11em}
+.kl{font-size:1.5rem;font-weight:300;color:#1b2559}
+.tasten{display:inline-flex;gap:4px;flex-wrap:wrap}
+.taste{font:inherit;font-size:1rem;font-weight:700;min-width:38px;min-height:38px;border-radius:9px;border:2px solid #1b2559;background:#eef0f8;color:#1b2559;cursor:pointer;touch-action:manipulation}
+.ihilfe{font-size:.8rem;color:#666;margin-top:3px}
+.fig svg{max-width:100%;height:auto}
+.ueber{text-decoration:overline;text-decoration-thickness:1.5px}
+.formel{display:inline-block;background:#eef0f8;border-radius:8px;padding:2px 10px;margin-top:4px;font-weight:700;color:#1b2559}
+table.glt{border-collapse:collapse;margin:4px 0}
+table.glt td{padding:1px 4px;white-space:nowrap}
+table.glt td.gl{text-align:right}table.glt td.gr{text-align:left}table.glt td.gu{color:#1f5fbf;padding-left:14px}
+svg.geo{display:block}
+</style></head><body>
+<svg id="himmel" aria-hidden="true"></svg>
+<div class="wrap">
+  <a id="zur" class="noprint" href="../">← Trainer</a>
+  <div class="top"><div><div class="schule">EMIL-PETRI-SCHULE ARNSTADT – MATHEMATIK KLASSE 7</div><h1>Probearbeit <span>Dreiecke und Vierecke</span></h1></div></div>
+  <main id="app"></main>
+  <p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<script>
+(function laternen(){const h=document.getElementById("himmel");let x="",seed=11;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const F=["#ffd54a","#ffb35c","#5eead4","#ffffff"];
+  for(let i=0;i<26;i++)x+=`<circle cx="${(r()*100).toFixed(2)}%" cy="${(r()*100).toFixed(2)}%" r="${(r()*14+4).toFixed(1)}" fill="${F[Math.floor(r()*F.length)]}" opacity="${(r()*.08+.03).toFixed(2)}"/>`;
+  for(let i=0;i<40;i++)x+=`<circle cx="${(r()*100).toFixed(2)}%" cy="${(r()*100).toFixed(2)}%" r="${(r()*1.3+.4).toFixed(2)}" fill="#ffe7a8" opacity="${(r()*.4+.15).toFixed(2)}"/>`;h.innerHTML=x;})();
+(function(){
+/* ================= Gemeinsame Hilfen für alle Probearbeiten ================= */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const near=(a,b)=>Math.abs(a-b)<1e-9;
+const isInt=x=>near(x,Math.round(x));
+const de=(x,d=2)=>{const m=Math.pow(10,d);const v=Math.round(x*m)/m;return String(v).replace(".",",").replace("-","−");};
+const eur=x=>{const v=Math.round(x*100)/100;return (isInt(v)?String(Math.round(v)):v.toFixed(2).replace(".",","))+" €";};
+const eurZ=x=>{const v=Math.round(x*100)/100;return isInt(v)?String(Math.round(v)):v.toFixed(2).replace(".",",");};
+const pr=p=>de(p,2)+" %";
+const fr=(z,n)=>`<span class="fr"><span>${z}</span><span>${n}</span></span>`;
+const ggT=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const kurz=(z,n)=>{const g=ggT(z,n)||1;return [z/g,n/g];};
+const frK=(z,n)=>{const [a,b]=kurz(z,n);return b===1?String(a):fr(a,b);};
+const bereich=(a,b,s)=>{const r=[];for(let x=a;x<=b+1e-9;x+=s)r.push(Math.round(x*1000)/1000);return r;};
+
+/* Eingaben */
+const NUM=o=>Object.assign({typ:"num",tol:0.005,unit:"",pre:"",pts:1,fehler:[]},o);
+const PROB=o=>Object.assign({typ:"num",prob:true,tol:0.0006,unit:"",pre:"",pts:1,fehler:[]},o);
+const SEL=o=>Object.assign({typ:"sel",pre:"",pts:1},o);
+const MENGE=o=>Object.assign({typ:"menge",pre:"",pts:1},o);
+const TERM=o=>Object.assign({typ:"term",pre:"",pts:1,vars:["x"],maxTerme:99,keineKlammer:false},o);
+const RW={text:"Mein Rechenweg ist vollständig und richtig.",pts:1};
+const AS={text:"Ich habe einen vollständigen Antwortsatz geschrieben.",pts:1};
+const RWAS={text:"Rechenweg und Antwortsatz sind vollständig und richtig.",pts:1};
+const withSp=(o,sp)=>Object.assign({},o,{spiel:sp});
+
+/* ---- Terme: kleiner Parser (x, y, a, b; Zahlen mit Komma; ·, *, :, /, ^, ², ³; Mal-Zeichen darf fehlen) ---- */
+function termParse(s){
+  if(s==null)return null;
+  s=String(s).replace(/−|–/g,"-").replace(/[·×*]/g,"*").replace(/:/g,"/").replace(/²/g,"^2").replace(/³/g,"^3").replace(/\s/g,"").replace(/,/g,".");
+  if(!s||!/^[0-9xyab+\-*/().^]+$/i.test(s))return null;
+  s=s.toLowerCase();let i=0;
+  const peek=()=>s[i];
+  function expr(){let v=term();while(peek()==="+"||peek()==="-"){const o=s[i++];const r=term();const l=v;v=o==="+"?(e=>l(e)+r(e)):(e=>l(e)-r(e));}return v;}
+  function term(){let v=unary();for(;;){const c=peek();if(c==="*"||c==="/"){i++;const r=unary();const l=v;v=c==="*"?(e=>l(e)*r(e)):(e=>l(e)/r(e));}
+      else if(c&&/[0-9xyab(.]/.test(c)){const r=power();const l=v;v=e=>l(e)*r(e);}else break;}return v;}
+  function unary(){if(peek()==="-"){i++;const r=unary();return e=>-r(e);}if(peek()==="+"){i++;return unary();}return power();}
+  function power(){const b=atom();if(peek()==="^"){i++;const ex=unary();return e=>Math.pow(b(e),ex(e));}return b;}
+  function atom(){const c=peek();if(c==="("){i++;const v=expr();if(peek()!==")")throw 0;i++;return v;}
+    if(c&&/[xyab]/.test(c)){i++;return e=>e[c];}
+    const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(m){i+=m[0].length;const n=parseFloat(m[0]);return ()=>n;}throw 0;}
+  try{const f=expr();if(i!==s.length)return null;return f;}catch(e){return null;}
+}
+const TESTPUNKTE=[{x:1.37,y:-2.21,a:0.73,b:2.9},{x:-0.83,y:1.61,a:-1.4,b:0.5},{x:2.71,y:0.37,a:3.1,b:-1.7},{x:-3.13,y:-1.07,a:1.9,b:1.3},{x:0.29,y:4.3,a:-2.6,b:-0.9}];
+function termGleich(a,b){const f=typeof a==="function"?a:termParse(a),g=typeof b==="function"?b:termParse(b);if(!f||!g)return false;
+  return TESTPUNKTE.every(p=>{const u=f(p),v=g(p);return isFinite(u)&&isFinite(v)&&Math.abs(u-v)<=1e-7*Math.max(1,Math.abs(u),Math.abs(v));});}
+function anzahlSummanden(s){s=String(s).replace(/−|–/g,"-").replace(/\s/g,"");let d=0,n=1;for(let k=0;k<s.length;k++){const c=s[k];if(c==="(")d++;else if(c===")")d--;else if((c==="+"||c==="-")&&d===0&&k>0&&!/[*·×/(^]/.test(s[k-1]))n++;}return n;}
+/* Term schön schreiben: [[koeff, "x²"], [koeff, ""]] → "3x² − 2x + 5" */
+function TM(teile){let o="";teile.forEach(([k,v],idx)=>{if(near(k,0))return;const neg=k<0;const a=Math.abs(k);const ks=(v&&near(a,1))?"":de(a);
+  o+=(o?(neg?" − ":" + "):(neg?"−":""))+ks+v;});return o||"0";}
+/* Menge vergleichen */
+function mengeTokens(s){return (String(s||"").match(/\([^)]*\)|[^\s,;{}]+/g)||[]).map(t=>{t=t.replace(/\s/g,"").replace(/[|;,/]/g,"|").toLowerCase();if(t.includes("|")&&!t.startsWith("("))t="("+t+")";return t;}).filter(Boolean);}
+/* ================= Zeichnungen für Flächen (Maße außen, rechte Winkel als Bogen mit Punkt) ================= */
+function innen(px,py,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))c=!c;}return c;}
+/* P: Eckpunkte in Längeneinheiten (y nach oben). o.lab[i]: Beschriftung der Seite P[i]→P[i+1]; o.linien: gestrichelte Linien {a,b,lab,seite:+1/-1};
+   o.ra: rechte Winkel {at,u,v} (Richtungen in Einheiten); o.winkel: {at:i,text}; o.ecken: ["A","B","C"]; o.fill */
+function fig(P,o={}){
+  const xs=P.map(p=>p[0]).concat((o.extra||[]).map(p=>p[0])),ys=P.map(p=>p[1]).concat((o.extra||[]).map(p=>p[1]));
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const W=maxx-minx||1,H=maxy-miny||1;const s=Math.min((o.bw||280)/W,(o.bh||165)/H);
+  const px=o.padx||92,py=o.pady||34;
+  const m=([x,y])=>[px+(x-minx)*s,py+(maxy-y)*s];
+  const Q=P.map(m);const VW=W*s+2*px,VH=H*s+2*py;
+  let g=`<svg viewBox="0 0 ${VW.toFixed(0)} ${VH.toFixed(0)}" class="geo" style="max-width:${Math.round(VW*1.15)}px" role="img" aria-label="Zeichnung">`;
+  g+=`<polygon points="${Q.map(q=>q.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="${o.fill||"#e6f6fb"}" stroke="#1b2559" stroke-width="2.4" stroke-linejoin="round"/>`;
+  const txt=(x,y,t,anchor,cls)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" font-size="15" font-weight="700" fill="${cls||"#1b2559"}">${t}</text>`;
+  (o.linien||[]).forEach(l=>{const a=m(l.a),b=m(l.b);g+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${l.farbe||"#c0392b"}" stroke-width="2" stroke-dasharray="6 5"/>`;
+    if(l.lab){const tp=l.pos==null?0.5:l.pos;const mx=a[0]+(b[0]-a[0])*tp,my=a[1]+(b[1]-a[1])*tp;const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);let nx=dy/L,ny=-dx/L;if((l.seite||1)<0){nx=-nx;ny=-ny;}
+      const an=nx>0.5?"start":nx<-0.5?"end":"middle";g+=txt(mx+nx*8,my+ny*8+(ny>0.5?13:ny<-0.5?-3:5),l.lab,an,l.farbe||"#c0392b");}});
+  (o.ra||[]).forEach(r=>{const c=m(r.at);const u=[r.u[0],-r.u[1]],v=[r.v[0],-r.v[1]];const nu=Math.hypot(...u),nv=Math.hypot(...v);const R=12;
+    const a=[c[0]+u[0]/nu*R,c[1]+u[1]/nu*R],b=[c[0]+v[0]/nv*R,c[1]+v[1]/nv*R];const cr=(u[0]*v[1]-u[1]*v[0])>0?1:0;
+    const bi=[u[0]/nu+v[0]/nv,u[1]/nu+v[1]/nv];const bl=Math.hypot(...bi);
+    g+=`<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)} A${R} ${R} 0 0 ${cr} ${b[0].toFixed(1)} ${b[1].toFixed(1)}" fill="none" stroke="#1b2559" stroke-width="1.6"/><circle cx="${(c[0]+bi[0]/bl*5.5).toFixed(1)}" cy="${(c[1]+bi[1]/bl*5.5).toFixed(1)}" r="1.8" fill="#1b2559"/>`;});
+  (o.winkel||[]).forEach(w=>{const i=w.at,c=Q[i],p=Q[(i+Q.length-1)%Q.length],n=Q[(i+1)%Q.length];const u=[p[0]-c[0],p[1]-c[1]],v=[n[0]-c[0],n[1]-c[1]];const nu=Math.hypot(...u),nv=Math.hypot(...v);const R=w.r||34;
+    const a=[c[0]+u[0]/nu*R,c[1]+u[1]/nu*R],b=[c[0]+v[0]/nv*R,c[1]+v[1]/nv*R];const cr=(u[0]*v[1]-u[1]*v[0])>0?1:0;const bi=[u[0]/nu+v[0]/nv,u[1]/nu+v[1]/nv];const bl=Math.hypot(...bi);
+    g+=`<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)} A${R} ${R} 0 0 ${cr} ${b[0].toFixed(1)} ${b[1].toFixed(1)}" fill="#fff3c4" stroke="#b88a00" stroke-width="1.6"/>`;
+    g+=`<text x="${(c[0]+bi[0]/bl*R*0.62).toFixed(1)}" y="${(c[1]+bi[1]/bl*R*0.62+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#7a5a00">${w.text}</text>`;});
+  for(let i=0;i<Q.length;i++){const t=(o.lab||[])[i];if(!t)continue;const a=Q[i],b=Q[(i+1)%Q.length];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);let nx=dy/L,ny=-dx/L;
+    if(innen(mx+nx*4,my+ny*4,Q)){nx=-nx;ny=-ny;}
+    const an=nx>0.55?"start":nx<-0.55?"end":"middle";g+=txt(mx+nx*9,my+ny*9+(ny>0.55?14:ny<-0.55?-4:5),t,an);}
+  (o.ecken||[]).forEach((e,i)=>{if(!e)return;const c=Q[i],p=Q[(i+Q.length-1)%Q.length],n=Q[(i+1)%Q.length];let bx=(c[0]-p[0])/Math.hypot(c[0]-p[0],c[1]-p[1])+(c[0]-n[0])/Math.hypot(c[0]-n[0],c[1]-n[1]),by=(c[1]-p[1])/Math.hypot(c[0]-p[0],c[1]-p[1])+(c[1]-n[1])/Math.hypot(c[0]-n[0],c[1]-n[1]);const bl=Math.hypot(bx,by)||1;
+    g+=`<text x="${(c[0]+bx/bl*14).toFixed(1)}" y="${(c[1]+by/bl*14+5).toFixed(1)}" text-anchor="middle" font-size="14" font-style="italic" fill="#333">${e}</text>`;});
+  return g+"</svg>";
+}
+/* ================= Aufgabenpool Probearbeit „Dreiecke und Vierecke“ =================
+   Nicht verwendet (echte Klassenarbeit): Teppich, Quadrat mit gleichem Umfang, L-förmiger Spielplatz, Bild mit Rahmen,
+   Holzschild in Hausform, Drachen/Rauten fürs Schulfest, Bühne aus Rechteck und Trapez, Bilderrahmen mit Loch. */
+const m2=x=>de(x,4);
+const ein=(x,u)=>`${de(x,4)} ${u}`;
+const HALB=fr(1,2);
+
+/* ---------- 1 Rechteck ---------- */
+function dvRechteck(lh){
+  const teile=[];
+  if(lh===3){const a=pick([5,6,7,8,9]),b=pick([2,3,4]);const c=pick([["Ein Beet im Schulgarten",'m'],["Ein Fußballtor-Netz",'m'],["Ein Zimmerboden",'m']]);
+    teile.push({lab:"",text:`${c[0]} ist rechteckig: ${a} ${c[1]} lang und ${b} ${c[1]} breit. Berechne den Umfang und den Flächeninhalt.<br><span class="formel">u = 2 · (a + b) &nbsp;&nbsp; A = a · b</span>`,
+      items:[NUM({pre:"Umfang:",ans:2*(a+b),unit:c[1],spiel:"1a",fehler:[{w:a+b,h:"Für den Umfang musst du a + b noch verdoppeln."},{w:a*b,h:"Das ist der Flächeninhalt, nicht der Umfang."}]}),NUM({pre:"Flächeninhalt:",ans:a*b,unit:c[1]+"²",spiel:"1a",fehler:[{w:2*(a+b),h:"Das ist der Umfang, nicht der Flächeninhalt."}]})],
+      selbst:[withSp({text:"Umfang: Formel hingeschrieben, eingesetzt (mit Einheiten) und richtig gerechnet.",pts:1},"1a"),withSp({text:"Flächeninhalt: Formel, Einsetzen mit Einheiten, Ergebnis mit m².",pts:1},"1a")],
+      loes:`u = 2 · (a + b) = 2 · (${a} ${c[1]} + ${b} ${c[1]}) = ${2*(a+b)} ${c[1]}<br>A = a · b = ${a} ${c[1]} · ${b} ${c[1]} = ${a*b} ${c[1]}²`});
+    return {titel:"Aufgabe 1",teil:1,teile};}
+  const v=pick(lh===1?["tt","poster","display"]:["volley","poster","display"]);
+  let a,b,u,txt,umr,uL,loesU;
+  if(v==="tt"){/* LH1: gemischte Einheiten */a=2.74;b=1.525;txt=`Eine Tischtennisplatte ist 2,74 m lang und 152,5 cm breit.`;u="m";umr={z:"cm²",f:10000,frage:"Gib den Flächeninhalt in cm² an."};}
+  if(v==="volley"){a=pick([16,18]);b=a/2;txt=`Ein Beachvolleyballfeld ist ${a} m lang und ${b} m breit.`;u="m";umr={z:"dm²",f:100,frage:"Gib den Flächeninhalt in dm² an."};}
+  if(v==="poster"){a=pick([0.84,0.7,0.6]);b=pick([0.5,0.42]);if(lh===1){txt=`Ein Kinoposter ist ${de(a*100)} cm hoch und ${de(b*1000)} mm breit.`;}else txt=`Ein Kinoposter ist ${de(a*100)} cm hoch und ${de(b*100)} cm breit.`;u="m";umr={z:"dm²",f:100,frage:"Gib den Flächeninhalt in dm² an."};}
+  if(v==="display"){a=pick([15,16]);b=pick([7,7.5]);txt=lh===1?`Das Display eines Handys ist ${a} cm hoch und ${de(b*10)} mm breit.`:`Das Display eines Handys ist ${a} cm hoch und ${de(b)} cm breit.`;u="cm";umr={z:"mm²",f:100,frage:"Gib den Flächeninhalt in mm² an."};}
+  const U=2*(a+b),A=a*b;
+  const umrTxt=lh===1&&v!=="volley"&&v!=="display"?`${u==="m"?"Rechne zuerst in Meter um. ":""}`:"";
+  teile.push({lab:"a)",text:`${txt} ${umrTxt}Berechne den Umfang in ${u}.`,items:[NUM({pre:"u =",ans:U,unit:u,tol:0.0005,spiel:"1a",fehler:[{w:a+b,h:"Für den Umfang musst du a + b noch verdoppeln."}]})],selbst:[withSp({text:"Gleiche Einheiten, Formel, Einsetzen mit Einheiten.",pts:1},"1a")],
+    loes:`${v==="tt"?"152,5 cm = 1,525 m<br>":v==="poster"&&lh===1?`${de(b*1000)} mm = ${de(b)} m, ${de(a*100)} cm = ${de(a)} m<br>`:v==="poster"?`${de(a*100)} cm = ${de(a)} m, ${de(b*100)} cm = ${de(b)} m<br>`:v==="display"&&lh===1?`${de(b*10)} mm = ${de(b)} cm<br>`:""}u = 2 · (a + b) = 2 · (${ein(a,u)} + ${ein(b,u)}) = ${ein(U,u)}`});
+  teile.push({lab:"b)",text:`Berechne den Flächeninhalt in ${u}².`,items:[NUM({pre:"A =",ans:A,unit:u+"²",tol:0.00051,spiel:"1a",fehler:[{w:U,h:"Das ist der Umfang."}]})],selbst:[],loes:`A = a · b = ${ein(a,u)} · ${ein(b,u)} = ${ein(A,u+"²")}`});
+  teile.push({lab:"c)",text:umr.frage,items:[NUM({pre:"A =",ans:A*umr.f,unit:umr.z,tol:0.05,spiel:"1b",fehler:[{w:A*Math.sqrt(umr.f),h:"Bei Flächeneinheiten ist die Umrechnungszahl 100 (nicht 10)."},{w:A/umr.f,h:"Du hast in die falsche Richtung umgerechnet: kleinere Einheit → größere Maßzahl."}]})],selbst:[],
+    loes:`${ein(A,u+"²")} = ${de(A*umr.f,2)} ${umr.z} (${umr.f===100?"· 100":"· 100 · 100"})`});
+  return {titel:"Aufgabe 1",teil:1,teile};
+}
+
+/* ---------- 2 Fehlende Seite ---------- */
+function dvFehlend(lh){
+  if(lh===3){const a=pick([4,5,6,7,8]),b=pick([3,4,5,6,9]);const A=a*b;
+    return {titel:"Aufgabe 2",teil:1,teile:[{lab:"",text:`Ein rechteckiges Handtuch hat den Flächeninhalt A = ${A} dm². Die Seite a ist ${a} dm lang. Wie lang ist die Seite b?`,
+      items:[NUM({pre:"b =",ans:b,unit:"dm",spiel:"1c",fehler:[{w:A-a,h:"Den Flächeninhalt bekommt man durch Multiplizieren: Überlege, welche Zahl mal a den Flächeninhalt ergibt."}]})],selbst:[withSp({text:"Ich habe die Überlegung (a · ? = A) bzw. die Division mit Einheiten aufgeschrieben.",pts:1},"1c")],
+      loes:`${a} dm · ? = ${A} dm² → b = ${A} dm² : ${a} dm = ${b} dm`}]};}
+  if(lh===2){const a=pick([7,8,9,12,11]),b=pick([3,4,5,6]);const u=2*(a+b);
+    return {titel:"Aufgabe 2",teil:1,teile:[{lab:"",text:`Ein rechteckiger Gartenteich hat den Umfang u = ${u} m. Die Seite a ist ${a} m lang. Berechne die Seite b und den Flächeninhalt.`,
+      items:[NUM({pre:"b =",ans:b,unit:"m",spiel:"1c",fehler:[{w:u-a,h:"Der halbe Umfang ist a + b. Ziehe a vom halben Umfang ab."},{w:u/2,h:"Das ist a + b. Ziehe noch a ab."}]}),NUM({pre:"A =",ans:a*b,unit:"m²",spiel:"1a"})],
+      selbst:[withSp({text:"Halber Umfang minus a mit Einheiten aufgeschrieben, dann A = a · b.",pts:1},"1c")],
+      loes:`halber Umfang: ${u} m : 2 = ${u/2} m<br>b = ${u/2} m − ${a} m = ${b} m<br>A = a · b = ${a} m · ${b} m = ${a*b} m²`}]};}
+  const q=pick([[16,4],[18,8],[25,4],[32,2],[27,3],[20,5]]);const A=q[0]*q[1],s=Math.sqrt(A);const uR=2*(q[0]+q[1]),uQ=4*s;
+  return {titel:"Aufgabe 2",teil:1,teile:[{lab:"",text:`Ein Rechteck ist ${q[0]} cm lang und ${q[1]} cm breit. Ein Quadrat hat <b>denselben Flächeninhalt</b>. Wie lang ist eine Seite des Quadrats? Um wie viel Zentimeter ist der Umfang des Rechtecks größer als der Umfang des Quadrats?`,
+    items:[NUM({pre:"Quadratseite:",ans:s,unit:"cm",spiel:"1c",fehler:[{w:A/4,h:"Beim Quadrat gilt A = a · a. Suche die Zahl, die mit sich selbst multipliziert den Flächeninhalt ergibt."}]}),NUM({pre:"Unterschied der Umfänge:",ans:uR-uQ,unit:"cm",spiel:"1a"})],
+    selbst:[withSp({text:"A des Rechtecks, Quadratseite durch Überlegen (a · a = A), beide Umfänge mit Einheiten.",pts:1},"1c")],
+    loes:`A = ${q[0]} cm · ${q[1]} cm = ${A} cm²<br>${s} cm · ${s} cm = ${A} cm² → Quadratseite ${s} cm<br>u<sub>R</sub> = 2 · (${q[0]} cm + ${q[1]} cm) = ${uR} cm, u<sub>Q</sub> = 4 · ${s} cm = ${uQ} cm<br>Unterschied: ${uR} cm − ${uQ} cm = ${uR-uQ} cm`}]};
+}
+
+/* ---------- 3 Parallelogramm ---------- */
+function pgPunkte(g,h,off){return [[0,0],[g,0],[g+off,h],[off,h]];}
+function dvParallelogramm(lh){
+  if(lh===3){const g=pick([6,8,9,10]),h=pick([3,4,5]),off=2;const sS=Math.round(Math.hypot(off,h)*10)/10;
+    const svg=fig(pgPunkte(g,h,off),{lab:[`g = ${g} cm`,null,null,`s = ${de(sS)} cm`],linien:[{a:[off,h],b:[off,0],lab:`h = ${h} cm`,seite:1}],ra:[{at:[off,0],u:[1,0],v:[0,1]}]});
+    return {titel:"Aufgabe 3",teil:1,teile:[{lab:"",text:`Berechne den Flächeninhalt des Parallelogramms. <span class="formel">A = g · h</span>`,svg,
+      items:[NUM({pre:"A =",ans:g*h,unit:"cm²",spiel:"2b",fehler:[{w:g*sS,h:"Du hast mit der schrägen Seite s gerechnet. Für den Flächeninhalt brauchst du die Höhe h (senkrecht zur Grundseite)."},{w:g*h/2,h:"Beim Parallelogramm wird nicht halbiert – das ist die Dreiecksformel."}]})],
+      selbst:[withSp({text:"Formel, Einsetzen mit Einheiten, Ergebnis in cm².",pts:1},"2b")],loes:`A = g · h = ${g} cm · ${h} cm = ${g*h} cm²`}]};}
+  const v=pick(lh===2?["erkennen","fehlend"]:["fehlend","fehlendMM"]);
+  if(v==="erkennen"){const g=pick([7,8,9]),h=pick([3,4]),off=pick([2,3]);const s=Math.round(Math.hypot(off,h)*10)/10;
+    const svg=fig(pgPunkte(g,h,off),{lab:[`${g} cm`,null,`${g} cm`,`${de(s)} cm`],linien:[{a:[g,h],b:[g,0],lab:`${h} cm`,seite:-1,farbe:"#1f5fbf"}],ra:[{at:[g,0],u:[-1,0],v:[0,1]}],extra:[[g+off+1,0]]});
+    return {titel:"Aufgabe 3",teil:1,teile:[{lab:"a)",text:`Der Fuchs 🦊 hat an das Parallelogramm alle Längen geschrieben. Welche Länge ist die Höhe zur unteren Grundseite?`,svg,
+      items:[SEL({pre:"Die Höhe ist:",opts:shuffle([`${h} cm`,`${de(s)} cm`,`${g} cm`]),spiel:"2a"})].map(it=>Object.assign(it,{ans:it.opts.indexOf(`${h} cm`)})),selbst:[],loes:`Die Höhe steht senkrecht auf der Grundseite (gestrichelt, mit rechtem Winkel): h = ${h} cm.`},
+      {lab:"b)",text:`Berechne den Flächeninhalt.`,items:[NUM({pre:"A =",ans:g*h,unit:"cm²",spiel:"2b",fehler:[{w:g*s,h:"Du hast mit der schrägen Seite gerechnet. Nimm die Höhe."}]})],selbst:[withSp({text:"Formel A = g · h, Einsetzen mit Einheiten.",pts:1},"2b")],loes:`A = g · h = ${g} cm · ${h} cm = ${g*h} cm²`}]};}
+  const mm=v==="fehlendMM";const g=pick([6,8,9,12]),h=pick([3,4,5,7]),s=pick([4,5,6]);const A=g*h;
+  return {titel:"Aufgabe 3",teil:1,teile:[{lab:"",text:`Ein Parallelogramm hat den Flächeninhalt A = ${mm?A*100+" mm²":A+" cm²"} und die Höhe h = ${h} cm. Die schräge Seite ist ${mm?s*10+" mm":s+" cm"} lang. Berechne die Grundseite g und den Umfang in cm.`,
+    items:[NUM({pre:"g =",ans:g,unit:"cm",spiel:"2c",fehler:[{w:A/h/100,h:"Rechne zuerst alle Größen in cm bzw. cm² um."}]}),NUM({pre:"u =",ans:2*(g+s),unit:"cm",spiel:"2b",fehler:[{w:g+s,h:"Das Parallelogramm hat zwei Grundseiten und zwei schräge Seiten: verdoppeln."}]})],
+    selbst:[withSp({text:"Überlegung g · h = A (bzw. A : h) mit Einheiten und Umfang 2 · (g + s).",pts:1},"2c")],
+    loes:`${mm?`${A*100} mm² = ${A} cm², ${s*10} mm = ${s} cm<br>`:""}? · ${h} cm = ${A} cm² → g = ${A} cm² : ${h} cm = ${g} cm<br>u = 2 · (g + s) = 2 · (${g} cm + ${s} cm) = ${2*(g+s)} cm`}]};
+}
+
+/* ---------- 4 Dreieck ---------- */
+function dreieckSVG(g,h,cx,labG,labH,winkel){const P=[[0,0],[g,0],[cx,h]];const lin=[];
+  if(cx<0)lin.push({a:[cx,0],b:[0,0],farbe:"#888"});if(cx>g)lin.push({a:[g,0],b:[cx,0],farbe:"#888"});
+  lin.push({a:[cx,h],b:[cx,0],lab:labH,pos:(cx>=0&&cx<=g)?0.72:0.5,seite:cx>g?1:cx<0?-1:(cx>g/2?-1:1)});
+  return fig(P,{lab:[labG,null,null],linien:lin,ra:[{at:[cx,0],u:[cx<g/2?1:-1,0],v:[0,1]}],ecken:["A","B","C"],winkel:winkel||[],extra:[[cx,0]]});}
+function dvDreieck(lh){
+  if(lh===3){const g=pick([6,8,10,12]),h=pick([3,4,5,7].filter(z=>z<=g*0.7));const cx=pick([g*0.3,g*0.6]);
+    return {titel:"Aufgabe 4",teil:1,teile:[{lab:"",text:`Berechne den Flächeninhalt des Dreiecks. <span class="formel">A = ${HALB} · g · h</span>`,svg:dreieckSVG(g,h,cx,`g = ${g} cm`,`h = ${h} cm`),
+      items:[NUM({pre:"A =",ans:g*h/2,unit:"cm²",spiel:"3c",fehler:[{w:g*h,h:"Beim Dreieck musst du noch halbieren (½ · g · h)."}]})],selbst:[withSp({text:"Formel, Einsetzen mit Einheiten, Ergebnis in cm².",pts:1},"3c")],
+      loes:`A = ${HALB} · g · h = ${HALB} · ${g} cm · ${h} cm = ${de(g*h/2)} cm²`}]};}
+  const teile=[];
+  /* a) Dreiecksart */
+  const arten=[{w:[90,pick([30,40,55])],art:"rechtwinklig"},{w:[pick([110,120,105]),pick([25,30,35])],art:"stumpfwinklig"},{w:[pick([60,65,70]),pick([50,55,60])],art:"spitzwinklig"}];
+  const A_=pick(arten);const al=A_.w[0],be=A_.w[1],ga=180-al-be;
+  const ws=shuffle([al,be,ga]);
+  const gs=new Set(ws).size<3;const optsArt=["spitzwinklig","rechtwinklig","stumpfwinklig"];
+  teile.push({lab:"a)",text:`In einem Dreieck sind zwei Winkel bekannt: ${ws[0]}° und ${ws[1]}°. Welche Art von Dreieck ist es? Berechne dazu den dritten Winkel.`,
+    items:[NUM({pre:"dritter Winkel:",ans:ws[2],unit:"°",pts:0.5,spiel:"3a",fehler:[{w:360-ws[0]-ws[1],h:"Die Winkelsumme im Dreieck beträgt 180°, nicht 360°."}]}),SEL({pre:"Das Dreieck ist",opts:optsArt,ans:optsArt.indexOf(A_.art),pts:0.5,spiel:"3b"})],selbst:[],
+    loes:`180° − ${ws[0]}° − ${ws[1]}° = ${ws[2]}°<br>Größter Winkel ${Math.max(al,be,ga)}° → ${A_.art}${gs?" (und gleichschenklig, weil zwei Winkel gleich groß sind)":""}`});
+  /* b) Flächeninhalt aus Zeichnung */
+  if(lh===1){const g=pick([4,5,6]),h=pick([4,5,6]),cx=g+pick([2,3]);
+    teile.push({lab:"b)",text:`Das Dreieck ist stumpfwinklig. Die Höhe liegt außerhalb. Berechne den Flächeninhalt.`,svg:dreieckSVG(g,h,cx,`g = ${g*10} mm`,`h = ${h} cm`),
+      items:[NUM({pre:"A =",ans:g*h/2,unit:"cm²",spiel:"3c",fehler:[{w:g*h,h:"Beim Dreieck musst du noch halbieren."},{w:g*10*h/2,h:"Rechne zuerst mm in cm um (gleiche Einheiten)."}]})],selbst:[withSp({text:"Einheiten angeglichen, Formel ½ · g · h, eingesetzt mit Einheiten.",pts:1},"3c")],
+      loes:`g = ${g*10} mm = ${g} cm<br>A = ${HALB} · g · h = ${HALB} · ${g} cm · ${h} cm = ${de(g*h/2)} cm²`});}
+  else{const g=pick([6,8,10]),h=pick([4,5,7]);
+    teile.push({lab:"b)",text:`Berechne den Flächeninhalt des rechtwinkligen Dreiecks.`,svg:fig([[0,0],[g,0],[0,h]],{lab:[`${g} cm`,null,`${h} cm`],ra:[{at:[0,0],u:[1,0],v:[0,1]}],ecken:["A","B","C"]}),
+      items:[NUM({pre:"A =",ans:g*h/2,unit:"cm²",spiel:"3c",fehler:[{w:g*h,h:"Beim Dreieck musst du noch halbieren."}]})],selbst:[withSp({text:"Erkannt: Die senkrechte Seite ist die Höhe. Formel ½ · g · h mit Einheiten.",pts:1},"3c")],
+      loes:`Die Seite AC steht senkrecht auf AB, sie ist die Höhe.<br>A = ${HALB} · g · h = ${HALB} · ${g} cm · ${h} cm = ${de(g*h/2)} cm²`});}
+  /* c) fehlende Größe */
+  const g=pick([6,8,10,12]),h=pick([5,7,9]);const A=g*h/2;
+  const ctxC=pick(["Ein dreieckiges Verkehrsschild","Ein dreieckiges Fenster im Dachgiebel","Ein dreieckiges Stück Pizza"]);teile.push({lab:"c)",text:`${ctxC} hat den Flächeninhalt A = ${de(A)} cm² und die Höhe h = ${h} cm. Wie lang ist die Grundseite g?`,
+    items:[NUM({pre:"g =",ans:g,unit:"cm",spiel:"3c",fehler:[{w:A/h,h:"Beachte das ½: g · h ist doppelt so groß wie A."},{w:2*A*h,h:"Überlege: ½ · g · h = A, also g · h = 2 · A."}]})],selbst:[],
+    loes:`${HALB} · g · ${h} cm = ${de(A)} cm² → g · ${h} cm = ${de(2*A)} cm² → g = ${de(2*A)} cm² : ${h} cm = ${g} cm`});
+  return {titel:"Aufgabe 4",teil:1,teile};
+}
+
+/* ---------- 5 Trapez ---------- */
+const PYTH=[[3,4,5],[6,8,10],[5,12,13],[8,6,10],[4,3,5]];
+function dvTrapez(lh){
+  if(lh===3){const a=pick([8,9,10,12]),c=pick([4,5,6]),h=pick([3,4,5]);const off=(a-c)/2;
+    const svg=fig([[0,0],[a,0],[a-off,h],[off,h]],{lab:[`a = ${a} cm`,null,`c = ${c} cm`,null],linien:[{a:[off,h],b:[off,0],lab:`h = ${h} cm`,seite:1}],ra:[{at:[off,0],u:[1,0],v:[0,1]}]});
+    const A=(a+c)*h/2;
+    return {titel:"Aufgabe 5",teil:1,teile:[{lab:"a)",text:`Welche Strecke ist die Höhe des Trapezes?`,svg,items:[SEL({pre:"",opts:["die gestrichelte Strecke","die untere Seite a","die obere Seite c"],ans:0,spiel:"4a"})],selbst:[],loes:`Die Höhe ist der Abstand der parallelen Seiten a und c (gestrichelt, rechter Winkel).`},
+      {lab:"b)",text:`Berechne den Flächeninhalt des Trapezes. <span class="formel">A = ${HALB} · (a + c) · h</span>`,items:[NUM({pre:"A =",ans:A,unit:"cm²",spiel:"4b",fehler:[{w:(a+c)*h,h:"Du hast vergessen zu halbieren."},{w:a+c+h,h:"In der Formel wird multipliziert, nicht addiert."}]})],selbst:[withSp({text:"Formel, Einsetzen mit Einheiten, Klammer zuerst.",pts:1},"4b")],
+      loes:`A = ${HALB} · (a + c) · h = ${HALB} · (${a} cm + ${c} cm) · ${h} cm = ${HALB} · ${a+c} cm · ${h} cm = ${de(A)} cm²`}]};}
+  if(lh===2){const [off,h,b]=pick(PYTH);const c=pick([4,5,6,7]);const a=c+off;const A=(a+c)*h/2,u=a+b+c+h;
+    const svg=fig([[0,0],[a,0],[c,h],[0,h]],{lab:[`a = ${a} cm`,`${b} cm`,`c = ${c} cm`,`h = ${h} cm`],ra:[{at:[0,0],u:[1,0],v:[0,1]},{at:[0,h],u:[1,0],v:[0,-1]}]});
+    return {titel:"Aufgabe 5",teil:1,teile:[{lab:"",text:`Das Trapez hat zwei rechte Winkel. Berechne den Flächeninhalt und den Umfang.`,svg,
+      items:[NUM({pre:"A =",ans:A,unit:"cm²",spiel:"4b",fehler:[{w:(a+c)*h,h:"Du hast vergessen zu halbieren."},{w:(a+c)*b/2,h:"Die schräge Seite ist nicht die Höhe. Die Höhe ist die senkrechte Seite."}]}),NUM({pre:"u =",ans:u,unit:"cm",spiel:"4b",fehler:[{w:a+b+c,h:"Beim Umfang zählen alle vier Seiten – auch die senkrechte Seite."}]})],
+      selbst:[withSp({text:"Flächeninhalt: Formel und Einsetzen mit Einheiten.",pts:1},"4b"),withSp({text:"Umfang: alle vier Seiten addiert.",pts:1},"4b")],
+      loes:`A = ${HALB} · (a + c) · h = ${HALB} · (${a} cm + ${c} cm) · ${h} cm = ${de(A)} cm²<br>u = ${a} cm + ${b} cm + ${c} cm + ${h} cm = ${u} cm`}]};}
+  const [off,h,s]=pick(PYTH);const c=pick([3,4,5,6]);const a=c+2*off;const A=(a+c)*h/2,u=a+c+2*s;
+  return {titel:"Aufgabe 5",teil:1,teile:[{lab:"",sach:true,text:`Ein gleichschenkliges Trapez hat den Flächeninhalt A = ${de(A)} cm², die Grundseite a = ${a} cm und die Höhe h = ${h} cm. Die Schenkel sind je ${s} cm lang. Berechne die Seite c und den Umfang.`,
+    svg:fig([[0,0],[a,0],[a-off,h],[off,h]],{lab:[`a = ${a} cm`,`${s} cm`,`c = ?`,`${s} cm`],linien:[{a:[off,h],b:[off,0],lab:`h = ${h} cm`,seite:1}],ra:[{at:[off,0],u:[1,0],v:[0,1]}]}),
+    items:[NUM({pre:"c =",ans:c,unit:"cm",spiel:"4b",fehler:[{w:2*A/h,h:"2 · A : h ist a + c. Ziehe noch a ab."},{w:A/h-a,h:"Beachte das ½: (a + c) · h ist doppelt so groß wie A."}]}),NUM({pre:"u =",ans:u,unit:"cm",spiel:"4b",fehler:[{w:a+c+s,h:"Das gleichschenklige Trapez hat zwei Schenkel."}]})],
+    selbst:[withSp({text:"Überlegung: ½ · (a + c) · h = A → a + c = 2 · A : h → c; Umfang mit beiden Schenkeln.",pts:1},"4b"),withSp({text:"Alle Rechnungen mit Einheiten.",pts:1},"4b")],
+    loes:`${HALB} · (a + c) · ${h} cm = ${de(A)} cm² → (a + c) · ${h} cm = ${de(2*A)} cm² → a + c = ${de(2*A)} cm² : ${h} cm = ${a+c} cm<br>c = ${a+c} cm − ${a} cm = ${c} cm<br>u = ${a} cm + ${c} cm + 2 · ${s} cm = ${u} cm`}]};
+}
+
+/* ---------- 6 Zusammengesetzte Figuren ---------- */
+function dvZusammen(lh){
+  if(lh===3){/* T-Form mit gestrichelter Teilung */const B=pick([8,9,10]),h1=pick([2,3]),b=pick([2,3,4]),h2=pick([4,5]);const x0=(B-b)/2;
+    const P=[[x0,0],[x0+b,0],[x0+b,h2],[B,h2],[B,h2+h1],[0,h2+h1],[0,h2],[x0,h2]];
+    const svg=fig(P,{lab:[`${b} m`,`${h2} m`,null,`${h1} m`,`${B} m`,null,null,null],linien:[{a:[x0,h2],b:[x0+b,h2],farbe:"#c0392b"}],ecken:[]});
+    const A1=B*h1,A2=b*h2;
+    return {titel:"Aufgabe 6",teil:1,teile:[{lab:"",text:`Ein Gartenweg hat die Form eines T. Die gestrichelte Linie teilt ihn in zwei Rechtecke. Berechne den Flächeninhalt.`,svg,
+      items:[NUM({pre:"A<sub>1</sub> (oben) =",ans:A1,unit:"m²",spiel:"5b"}),NUM({pre:"A<sub>2</sub> (unten) =",ans:A2,unit:"m²",spiel:"5b"}),NUM({pre:"A =",ans:A1+A2,unit:"m²",spiel:"5b"})],selbst:[],
+      loes:`A<sub>1</sub> = ${B} m · ${h1} m = ${A1} m²<br>A<sub>2</sub> = ${b} m · ${h2} m = ${A2} m²<br>A = ${A1} m² + ${A2} m² = ${A1+A2} m²`}]};}
+  const v=pick(["U","T"]);
+  if(v==="U"){/* Rechteck mit Ausschnitt oben (Sitzecke/Pool) */const B=pick([10,12,14]),H=pick([6,7,8]),w=pick([4,5,6]),t=pick([2,3,4]);const xl=pick([3,4]);const xr=B-xl-w;
+    if(xr<2)return dvZusammen(lh);
+    const P=[[0,0],[B,0],[B,H],[B-xr,H],[B-xr,H-t],[xl,H-t],[xl,H],[0,H]];
+    const svg=fig(P,{lab:[`${B} m`,`${H} m`,`${xr} m`,`${t} m`,"?",null,`${xl} m`,"?"],ecken:[]});
+    const u=2*B+2*H+2*t,A=B*H-w*t;
+    return {titel:"Aufgabe 6",teil:1,teile:[{lab:"a)",text:`Ein Spielfeld im Schulhof hat oben eine Einbuchtung für eine Sitzbank. Zwei Längen fehlen. Berechne die fehlenden Längen.`,svg,
+        items:[NUM({pre:"Breite der Einbuchtung:",ans:w,unit:"m",pts:0.5,spiel:"5a",fehler:[{w:B-xl,h:"Ziehe beide Seitenstücke von der Gesamtbreite ab."}]}),NUM({pre:"linke Seite:",ans:H,unit:"m",pts:0.5,spiel:"5a"})],selbst:[],loes:`Einbuchtung: ${B} m − ${xl} m − ${xr} m = ${w} m; linke Seite = rechte Seite = ${H} m`},
+      {lab:"b)",text:`Berechne den Umfang.`,items:[NUM({pre:"u =",ans:u,unit:"m",spiel:"5a",fehler:[{w:2*(B+H),h:"Durch die Einbuchtung kommen die zwei Seiten der Einbuchtung (je "+t+" m) dazu."}]})],selbst:[withSp({text:"Umfang: alle Seiten einzeln addiert (mit Einheiten).",pts:1},"5a")],
+        loes:`u = ${B} m + ${H} m + ${xr} m + ${t} m + ${w} m + ${t} m + ${xl} m + ${H} m = ${u} m`},
+      {lab:"c)",text:`Berechne den Flächeninhalt (zerlegen oder ergänzen).`,items:[NUM({pre:"A =",ans:A,unit:"m²",spiel:"5c",fehler:[{w:B*H,h:"Ziehe die Fläche der Einbuchtung noch ab."},{w:B*H+w*t,h:"Die Einbuchtung muss abgezogen, nicht addiert werden."}]})],selbst:[withSp({text:"Ergänzt zum großen Rechteck A<sub>R</sub> und Einbuchtung abgezogen (oder zerlegt), mit Einheiten.",pts:1},"5c")],
+        loes:`A<sub>R</sub> = ${B} m · ${H} m = ${B*H} m²<br>A<sub>1</sub> = ${w} m · ${t} m = ${w*t} m²<br>A = ${B*H} m² − ${w*t} m² = ${A} m²`}]};}
+  /* T-Form */const B=pick([9,10,12]),h1=pick([2,3]),b=pick([3,4]),h2=pick([5,6]);const xl=pick([2,3,4]);const xr=B-xl-b;if(xr<2)return dvZusammen(lh);
+  const P=[[xl,0],[xl+b,0],[xl+b,h2],[B,h2],[B,h2+h1],[0,h2+h1],[0,h2],[xl,h2]];
+  const svg=fig(P,{lab:[`${b} m`,`${h2} m`,"?",`${h1} m`,`${B} m`,"?",`${xl} m`,null],ecken:[]});
+  const u=2*B+2*h1+2*h2,A=B*h1+b*h2;
+  return {titel:"Aufgabe 6",teil:1,teile:[{lab:"a)",text:`Eine Terrasse hat die Form eines T. Zwei Längen fehlen. Berechne die fehlenden Längen.`,svg,
+      items:[NUM({pre:"rechtes Stück oben:",ans:xr,unit:"m",pts:0.5,spiel:"5a"}),NUM({pre:"linke Seite:",ans:h1,unit:"m",pts:0.5,spiel:"5a"})],selbst:[],loes:`${B} m − ${xl} m − ${b} m = ${xr} m; linke Seite = rechte Seite = ${h1} m`},
+    {lab:"b)",text:`Berechne den Umfang.`,items:[NUM({pre:"u =",ans:u,unit:"m",spiel:"5a"})],selbst:[withSp({text:"Umfang: alle acht Seiten addiert (mit Einheiten).",pts:1},"5a")],
+      loes:`u = ${b} m + ${h2} m + ${xr} m + ${h1} m + ${B} m + ${h1} m + ${xl} m + ${h2} m = ${u} m`},
+    {lab:"c)",text:`Berechne den Flächeninhalt.`,items:[NUM({pre:"A =",ans:A,unit:"m²",spiel:"5b",fehler:[{w:B*(h1+h2),h:"Das wäre das große Rechteck. Die zwei Ecken unten fehlen."}]})],selbst:[withSp({text:"In zwei Rechtecke zerlegt, A<sub>1</sub> und A<sub>2</sub> mit Einheiten berechnet und addiert.",pts:1},"5b")],
+      loes:`A<sub>1</sub> = ${B} m · ${h1} m = ${B*h1} m²<br>A<sub>2</sub> = ${b} m · ${h2} m = ${b*h2} m²<br>A = ${B*h1} m² + ${b*h2} m² = ${A} m²`}]};
+}
+
+/* ---------- 7 Sachaufgaben ---------- */
+function dvSach1(lh){
+  const v=pick(lh===3?["wand3","rasen3"]:["wand","rasen","segel"]);
+  if(v==="wand3"){const a=pick([4,5,6]),h=3;const A=a*h;const dose=pick([5,6]);const n=Math.ceil(A/dose);
+    return {titel:"Aufgabe 7",teil:1,teile:[{lab:"",sach:true,text:`Eine Wand in deinem Zimmer ist ${a} m breit und ${h} m hoch. Sie soll neu gestrichen werden. Eine Dose Farbe reicht für ${dose} m². Wie viele Dosen braucht man?`,
+      items:[NUM({pre:"Fläche der Wand:",ans:A,unit:"m²",spiel:"1d"}),NUM({pre:"Dosen:",ans:n,unit:"",spiel:"1d",fehler:[{w:A/dose,h:"Man kann keine angebrochene Dose kaufen – immer aufrunden."},{w:Math.floor(A/dose),h:"Abgerundet reicht die Farbe nicht. Immer aufrunden."}]})],selbst:[withSp(RW,"1d"),withSp(AS,"1d")],
+      loes:`geg.: a = ${a} m; b = ${h} m; 1 Dose ≙ ${dose} m² &nbsp; ges.: Anzahl Dosen<br>Lsg.: A = a · b = ${a} m · ${h} m = ${A} m²<br>${A} m² : ${dose} m² = ${de(A/dose)} → aufrunden: ${n} Dosen<br>Antwort: Man braucht ${n} Dosen.`}]};}
+  if(v==="rasen3"){const a=pick([10,12]),c=pick([6,8]),h=pick([4,5]);const A=(a+c)*h/2;const kg=A/10;
+    return {titel:"Aufgabe 7",teil:1,teile:[{lab:"",sach:true,text:`Ein Rasenstück hat die Form eines Trapezes (a = ${a} m, c = ${c} m, h = ${h} m). Für 10 m² braucht man 1 kg Rasensamen. Wie viel kg Samen braucht man?`,
+      items:[NUM({pre:"Flächeninhalt:",ans:A,unit:"m²",spiel:"4c"}),NUM({pre:"Samen:",ans:kg,unit:"kg",spiel:"4c"})],selbst:[withSp(RW,"4c"),withSp(AS,"4c")],
+      loes:`A = ${HALB} · (a + c) · h = ${HALB} · (${a} m + ${c} m) · ${h} m = ${de(A)} m²<br>${de(A)} m² : 10 m² = ${de(kg)} → ${de(kg)} kg<br>Antwort: Man braucht ${de(kg)} kg Rasensamen.`}]};}
+  if(v==="wand"){const a=pick([4.5,5,5.5]),h=pick([2.5,2.6]),fb=pick([1.2,1.5]),fh=pick([1.2,1.4]);const A=a*h-fb*fh;const dose=pick([5,6]);const n=Math.ceil(A/dose-1e-9);
+    return {titel:"Aufgabe 7",teil:1,teile:[{lab:"",sach:true,text:`Eine Zimmerwand ist ${de(a)} m breit und ${de(h)} m hoch. In der Wand ist ein Fenster (${de(fb*100)} cm breit, ${de(fh*100)} cm hoch). Die Wand wird gestrichen, das Fenster natürlich nicht. Eine Dose Farbe reicht für ${dose} m². Wie viele Dosen werden gebraucht?`,
+      items:[NUM({pre:"zu streichende Fläche:",ans:A,unit:"m²",spiel:"5c",fehler:[{w:a*h,h:"Das Fenster wird nicht gestrichen – zieh es ab."}]}),NUM({pre:"Dosen:",ans:n,unit:"",spiel:"1d",fehler:[{w:Math.floor(A/dose),h:"Abgerundet reicht die Farbe nicht. Immer aufrunden."}]})],selbst:[withSp(AS,"1d")],
+      loes:`geg.: Wand ${de(a)} m × ${de(h)} m; Fenster ${de(fb)} m × ${de(fh)} m &nbsp; ges.: Anzahl Dosen<br>Lsg.: A<sub>W</sub> = ${de(a)} m · ${de(h)} m = ${de(a*h)} m²<br>A<sub>F</sub> = ${de(fb)} m · ${de(fh)} m = ${de(fb*fh)} m²<br>A = ${de(a*h)} m² − ${de(fb*fh)} m² = ${de(A)} m²<br>${de(A)} m² : ${dose} m² ≈ ${de(A/dose)} → ${n} Dosen<br>Antwort: Es werden ${n} Dosen gebraucht.`}]};}
+  if(v==="rasen"){const a=pick([18,20,24]),c=pick([10,12,14]),h=pick([8,9,10]);const A=(a+c)*h/2;const pk=pick([25,50]);const n=Math.ceil(A/pk-1e-9);const preis=pick([8,12]);
+    return {titel:"Aufgabe 7",teil:1,teile:[{lab:"",sach:true,text:`Der Fußballverein sät ein trapezförmiges Rasenstück neu ein (a = ${a} m, c = ${c} m, h = ${h} m). Eine Packung Rasensamen reicht für ${pk} m² und kostet ${preis} €. Wie viel kostet der Samen?`,
+      items:[NUM({pre:"Packungen:",ans:n,unit:"",spiel:"4c",fehler:[{w:A/pk,h:"Packungen kann man nur ganz kaufen – aufrunden."}]}),NUM({pre:"Kosten:",ans:n*preis,unit:"€",spiel:"4c"})],selbst:[withSp(AS,"4c")],
+      loes:`A = ${HALB} · (${a} m + ${c} m) · ${h} m = ${de(A)} m²<br>${de(A)} m² : ${pk} m² ≈ ${de(A/pk)} → ${n} Packungen<br>${n} · ${preis} € = ${n*preis} €<br>Antwort: Der Samen kostet ${n*preis} €.`}]};}
+  const g=pick([3,4,5]),h=pick([2,2.5,3]);const A=g*h/2;const preis=pick([12,15,18]);
+  return {titel:"Aufgabe 7",teil:1,teile:[{lab:"",sach:true,text:`Für den Garten wird ein dreieckiges Sonnensegel genäht (Grundseite ${g} m, Höhe ${de(h)} m). Der Stoff kostet ${preis} € pro m². Wie viel kostet der Stoff, wenn man 1 m² zusätzlich für die Nähte kauft?`,
+    items:[NUM({pre:"Fläche des Segels:",ans:A,unit:"m²",spiel:"3d",fehler:[{w:g*h,h:"Beim Dreieck musst du halbieren."}]}),NUM({pre:"Kosten:",ans:(A+1)*preis,unit:"€",spiel:"3d",fehler:[{w:A*preis,h:"Du hast den zusätzlichen Quadratmeter vergessen."}]})],selbst:[withSp(AS,"3d")],
+    loes:`A = ${HALB} · ${g} m · ${de(h)} m = ${de(A)} m²<br>${de(A)} m² + 1 m² = ${de(A+1)} m²<br>${de(A+1)} · ${preis} € = ${eur((A+1)*preis)}<br>Antwort: Der Stoff kostet ${eur((A+1)*preis)}.`}]};
+}
+function dvSach2(lh){
+  const v=pick(["fliesen","zaun"]);
+  if(v==="fliesen"){const L=pick([2,2.4,3]),B=pick([1.6,1.8,2]);const f=pick([20,25]);const n=Math.round(L*100/f)*Math.round(B*100/f);
+    if(!isInt(L*100/f)||!isInt(B*100/f))return dvSach2(lh);
+    return {titel:"Aufgabe 8",teil:1,teile:[{lab:"",sach:true,text:`Der Boden eines Badezimmers ist ${de(L)} m lang und ${de(B)} m breit. Er wird mit quadratischen Fliesen (${f} cm × ${f} cm) belegt. Wie viele Fliesen braucht man?`,
+      items:[NUM({pre:"Fläche des Bodens:",ans:L*B,unit:"m²",spiel:"1d",tol:0.0051}),NUM({pre:"Fliesen:",ans:n,unit:"",spiel:"1b",fehler:[{w:L*B/(f*f/100),h:"Rechne Fliesen- und Bodenfläche in dieselbe Einheit um (1 m² = 10 000 cm²)."},{w:L*B*100/(f*f),h:"1 m² = 10 000 cm² (nicht 100 cm²)."}]})],selbst:[withSp(RW,"1b"),withSp(AS,"1d")],
+      loes:`geg.: Boden ${de(L)} m × ${de(B)} m; Fliese ${f} cm × ${f} cm &nbsp; ges.: Anzahl<br>Lsg.: A<sub>B</sub> = ${de(L)} m · ${de(B)} m = ${de(L*B)} m² = ${de(L*B*10000)} cm²<br>A<sub>F</sub> = ${f} cm · ${f} cm = ${f*f} cm²<br>${de(L*B*10000)} cm² : ${f*f} cm² = ${n}<br>(oder: ${de(L*100)} cm : ${f} cm = ${L*100/f} Fliesen in der Länge, ${de(B*100)} cm : ${f} cm = ${B*100/f} in der Breite, ${L*100/f} · ${B*100/f} = ${n})<br>Antwort: Man braucht ${n} Fliesen.`}]};}
+  const [off,h,s]=pick([[6,8,10],[9,12,15],[5,12,13]]);const c=pick([10,12,15]);const a=c+off;const u=a+c+h+s;const abst=pick([2,3,4,5].filter(d=>u%d===0).concat([1]).slice(0,2));
+  const svg=fig([[0,0],[a,0],[c,h],[0,h]],{lab:[`${a} m`,`${s} m`,`${c} m`,`${h} m`],ra:[{at:[0,0],u:[1,0],v:[0,1]},{at:[0,h],u:[1,0],v:[0,-1]}]});
+  const pf=u/abst;
+  return {titel:"Aufgabe 8",teil:1,teile:[{lab:"",sach:true,text:`Ein Gehege für Ziegen hat die Form eines Trapezes. Es bekommt einen Zaun. ${abst===1?"Jeden Meter":"Alle "+abst+" m"} steht ein Pfosten (auch an den Ecken). Wie lang wird der Zaun und wie viele Pfosten braucht man?`,svg,
+    items:[NUM({pre:"Länge des Zauns:",ans:u,unit:"m",spiel:"4c",fehler:[{w:(a+c)*h/2,h:"Für den Zaun brauchst du den Umfang, nicht den Flächeninhalt."}]}),NUM({pre:"Pfosten:",ans:pf,unit:"",spiel:"4c",fehler:[{w:pf+1,h:"Bei einem geschlossenen Zaun ist der letzte Pfosten zugleich der erste."}]})],selbst:[withSp(RW,"4c"),withSp(AS,"4c")],
+    loes:`geg.: Seiten ${a} m, ${s} m, ${c} m, ${h} m; Abstand ${abst} m &nbsp; ges.: Zaunlänge, Anzahl Pfosten<br>Lsg.: u = ${a} m + ${s} m + ${c} m + ${h} m = ${u} m<br>${u} m : ${abst} m = ${pf} Pfosten (geschlossener Zaun)<br>Antwort: Der Zaun ist ${u} m lang, man braucht ${pf} Pfosten.`}]};
+}
+function dvZusatz(lh){
+  if(lh===3){const a=pick([4,5]),h=3,fb=pick([1,2]),fh=1;const A=a*h-fb*fh;
+    return {titel:"Zusatzaufgabe ★",teil:1,zusatz:true,teile:[{lab:"",sach:true,text:`Eine Garagenwand ist ${a} m breit und ${h} m hoch. Das Tor ist ${fb} m breit und ${fh} m hoch. Die Wand wird angemalt, das Tor nicht. Wie groß ist die Fläche zum Anmalen?`,
+      items:[NUM({pre:"Fläche:",ans:A,unit:"m²",pts:2,fehler:[{w:a*h,h:"Das Tor wird nicht angemalt – zieh es ab."}]})],selbst:[],loes:`${a} m · ${h} m = ${a*h} m²<br>${fb} m · ${fh} m = ${fb*fh} m²<br>${a*h} m² − ${fb*fh} m² = ${A} m²`}]};}
+  if(lh===2){const B=pick([4,5]),T=pick([2,3]),c=pick([2,3]),h=pick([1.5,2]);const A=B*T+(B+c)*h/2;const kg=pick([2,3]);
+    return {titel:"Zusatzaufgabe ★",teil:1,zusatz:true,teile:[{lab:"",sach:true,text:`Ein Hochbeet besteht aus einem Rechteck (${B} m × ${T} m) und vorne angesetzt einem Trapez (a = ${B} m, c = ${c} m, h = ${de(h)} m). Für jeden m² braucht man ${kg} Säcke Erde. Wie groß ist das Beet und wie viele Säcke braucht man?`,
+      items:[NUM({pre:"Fläche:",ans:A,unit:"m²"}),NUM({pre:"Säcke:",ans:Math.ceil(A*kg-1e-9),unit:""})],selbst:[],loes:`A<sub>1</sub> = ${B} m · ${T} m = ${B*T} m²<br>A<sub>2</sub> = ${HALB} · (${B} m + ${c} m) · ${de(h)} m = ${de((B+c)*h/2)} m²<br>A = ${de(A)} m²; ${de(A)} · ${kg} = ${de(A*kg)} → ${Math.ceil(A*kg-1e-9)} Säcke`}]};}
+  const n=pick([12,15,20]),g=pick([20,24]),h=pick([25,30]);const A=n*g*h/2/10000;const preis=pick([6,8]);
+  return {titel:"Zusatzaufgabe ★",teil:1,zusatz:true,teile:[{lab:"",sach:true,text:`Für eine Wimpelkette werden ${n} dreieckige Wimpel genäht (Grundseite ${g} cm, Höhe ${h} cm). Wie viel m² Stoff braucht man mindestens? Was kostet der Stoff bei ${preis} € pro m², wenn man nur ganze m² kaufen kann?`,
+    items:[NUM({pre:"Stoff:",ans:A,unit:"m²",tol:0.0051}),NUM({pre:"Kosten:",ans:Math.ceil(A-1e-9)*preis,unit:"€"})],selbst:[],
+    loes:`A<sub>Wimpel</sub> = ${HALB} · ${g} cm · ${h} cm = ${g*h/2} cm²<br>${n} · ${g*h/2} cm² = ${n*g*h/2} cm² = ${de(A,4)} m²<br>${Math.ceil(A-1e-9)} m² · ${preis} € = ${Math.ceil(A-1e-9)*preis} €`}]};
+}
+
+const CFG={
+  titel:"Dreiecke und Vierecke",tkey:"trainer-dreiecke-vierecke-v1",pkey:"probearbeit-dreiecke-vierecke-v1",
+  levels:[
+    {nr:1,name:"Das Rechteck",spiele:[["1a","1-1","Umfang und Flächeninhalt"],["1b","1-2","Flächeneinheiten umrechnen"],["1c","1-3","Fehlende Seite"],["1d","1-4","Sachaufgaben"]]},
+    {nr:2,name:"Das Parallelogramm",spiele:[["2a","2-1","Erkennen"],["2b","2-2","Flächeninhalt"],["2c","2-3","Fehlende Größe"],["2d","2-4","Sachaufgaben"]]},
+    {nr:3,name:"Das Dreieck",spiele:[["3a","3-1","Winkelarten"],["3b","3-2","Dreiecke einteilen"],["3c","3-3","Flächeninhalt"],["3d","3-4","Sachaufgaben"]]},
+    {nr:4,name:"Das Trapez",spiele:[["4a","4-1","Trapez und Höhe"],["4b","4-2","Fläche und Umfang"],["4c","4-3","Sachaufgaben"],["4d","4-4 ★","Raute und Drachen",[]]]},
+    {nr:5,name:"Zusammengesetzte Figuren",spiele:[["5a","5-1","Umfang"],["5b","5-2","Zerlegen"],["5c","5-3","Ergänzen"],["5d","5-4","Sachaufgaben"]]}],
+  teile:[{sek:45*60,kurz:"45 Minuten mit Taschenrechner und Tafelwerk",name:""}],
+  punkte:lh=>({teile:[lh===3?20:30],z:2}),
+  hilfs:()=>"mit Taschenrechner und Tafelwerk",
+  info:"Schon die alten Ägypter haben vor über 3500 Jahren Flächen berechnet: Nach jeder Nil-Überschwemmung mussten die Felder neu vermessen werden. Die „Seilspanner“ benutzten dafür Seile mit Knoten.",
+  erzeuge:lh=>{const A=[dvRechteck(lh),dvFehlend(lh),dvParallelogramm(lh),dvDreieck(lh),dvTrapez(lh),dvZusammen(lh),dvSach1(lh)];if(lh!==3)A.push(dvSach2(lh));A.push(dvZusatz(lh));return A;}
+};
+/* ================= Probearbeit · Oberfläche (für alle Stoffgebiete; Inhalt kommt aus CFG) ================= */
+const TKEY=CFG.tkey, PKEY=CFG.pkey, CODE_H=1428710757;
+const NEED={1:3,2:2,3:1};
+const SPIEL={};CFG.levels.forEach(l=>l.spiele.forEach(([id,nr,name,fuer])=>SPIEL[id]={id,nr,name,lv:l.nr,lvname:l.name,fuer:fuer||[1,2,3]}));
+const ALLE=Object.keys(SPIEL);
+const codeHash=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h;};
+const ladeJ=(k,d)=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch(e){return d;}};
+let T=ladeJ(TKEY,{stars:{},lehrer:false});T.stars=T.stars||{};
+let P=Object.assign({lehrer:false,versuche:[],lauf:null,letzte:null},ladeJ(PKEY,{}));
+const save=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P));}catch(e){}};
+const stars=id=>T.stars[id]||0;
+const pflicht=lh=>ALLE.filter(id=>SPIEL[id].fuer.includes(lh));
+const offenFuer=lh=>P.lehrer||T.lehrer||pflicht(lh).every(id=>stars(id)>=NEED[lh]);
+const geschafft=lh=>pflicht(lh).filter(id=>stars(id)>=NEED[lh]).length;
+const app=document.getElementById("app");
+const sternR=(n,m)=>"★".repeat(Math.min(n,m))+"☆".repeat(Math.max(0,m-n));
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+const deP=x=>de(Math.round(x*2)/2,1);
+const noteVon=pz=>pz>=91.5?1:pz>=80?2:pz>=60?3:pz>=45?4:pz>=25?5:6;
+const LHname={1:"Lernhaus 1",2:"Lernhaus 2",3:"Lernhaus 3"};
+const TEILE=CFG.teile, MEHRTEILIG=TEILE.length>1;
+let uhr=null;
+function frage(text,ja,neinText){const d=document.createElement("div");d.className="modal";d.innerHTML=`<div class="mbox"><p>${text}</p><div class="bossrow"><button class="btn gold" data-m="ja">${neinText===null?"OK":"Ja"}</button>${neinText===null?"":`<button class="btn grau" data-m="nein">${neinText||"Nein"}</button>`}</div></div>`;document.body.appendChild(d);
+  d.querySelector('[data-m="ja"]').onclick=()=>{d.remove();ja();};const n=d.querySelector('[data-m="nein"]');if(n)n.onclick=()=>d.remove();}
+
+/* ---------- Startseite ---------- */
+function start(){
+  clearInterval(uhr);T=ladeJ(TKEY,{stars:{},lehrer:false});T.stars=T.stars||{};
+  let h=`<p class="sub">Deine Generalprobe für die Klassenarbeit: ${TEILE.map(t=>t.kurz).join(", ")}. Jedes Mal kommen neue Aufgaben. Ob du richtig liegst, erfährst du erst bei der Auswertung. Rechenwege und Antwortsätze schreibst du wie in der echten Arbeit auf Papier oder in deinen Hefter – eingetippt wird nur das Ergebnis. Nach jedem Ergebnis tippst du auf <b>OK ➜</b> (oder Enter): Dann ist das Feld gesichert und es geht automatisch zum nächsten Feld. Mit <b>✎ ändern</b> kannst du es wieder öffnen.</p>`;
+  if(P.lauf)h+=`<section class="lv aktiv"><div class="lvkopf"><div><div class="tag">ANGEFANGEN</div><h2>Deine Probearbeit läuft noch</h2><div class="klein">${LHname[P.lauf.lh]}${MEHRTEILIG?" · Teil "+P.lauf.teil:""}. Die Uhr läuft weiter.</div></div></div><div class="bossrow"><button class="btn gold" id="weiter">Weiterschreiben</button><button class="btn hell" id="verwerfen">Verwerfen</button></div></section>`;
+  h+=`<div class="lhwahl">`;
+  for(const lh of [1,2,3]){const o=offenFuer(lh),m=CFG.punkte(lh),g=geschafft(lh),n=pflicht(lh).length;
+    h+=`<section class="lv ${o?"aktiv":"zu"}"><div class="badge">${o?"📝":"🔒"}</div><div class="lvkopf"><div><div class="tag">${LHname[lh].toUpperCase()}</div><h2>Probearbeit ${LHname[lh]}</h2>
+      <div class="klein">${m.teile.map((p,i)=>MEHRTEILIG?`Teil ${i+1}: ${p} P.`:`${p} Punkte`).join(" · ")} · Zusatzaufgabe: ${m.z} P. · ${CFG.hilfs(lh)}</div>
+      <div class="klein">${o?"Freigeschaltet.":`Erscheint, wenn jedes Spiel für dein Lernhaus in Level 1 bis ${CFG.levels.length} mindestens ${sternR(NEED[lh],NEED[lh])} hat. Geschafft: ${g} von ${n} Spielen.`}</div></div></div>
+      ${o?`<div class="bossrow"><button class="btn ${P.lauf?"hell":"gold"}" data-start="${lh}" ${P.lauf?"disabled":""}>📝 Probearbeit starten</button></div>`:""}</section>`;}
+  h+=`</div>`;
+  if(P.letzte)h+=`<div class="bossrow"><button class="btn hell" id="letzte">Letzte Auswertung ansehen</button></div>`;
+  if(P.versuche.length){const v=P.versuche.slice(-8);
+    h+=`<section class="lv verlauf"><div class="tag">DEIN VERLAUF</div><div class="balken">${v.map(x=>`<div class="bal"><div class="bfill n${x.note}" style="height:${Math.max(6,x.pz)}%"></div><div class="blab">${x.note}</div><div class="bdat">${x.datum}<br>LH ${x.lh}</div></div>`).join("")}</div>
+      <div class="klein">${v.map((x,i)=>`Versuch ${P.versuche.length-v.length+i+1}: ${deP(x.p)} von ${x.max} P.${x.z?` + ${deP(x.z)} ZP`:""} (${Math.round(x.pz)} %) → Note ${x.note}`).join("<br>")}</div></section>`;}
+  h+=`<div class="info"><b>Schon gewusst?</b> ${CFG.info}</div>`;
+  h+=`<details class="lehrer"><summary>Für Lehrkräfte</summary><div class="zeile"><input id="code" type="password" placeholder="Lehrer-Code" autocomplete="off"><button class="btn hell" id="codeok">Alle Probearbeiten freischalten</button>${P.lehrer?`<button class="btn hell" id="sperr">Wieder sperren</button>`:""}</div><div class="klein" id="codemsg"></div></details>`;
+  app.innerHTML=h;
+  app.querySelectorAll("[data-start]").forEach(b=>b.addEventListener("click",()=>neueArbeit(+b.dataset.start)));
+  const w=document.getElementById("weiter");if(w)w.onclick=arbeit;
+  const vw=document.getElementById("verwerfen");if(vw)vw.onclick=()=>frage("Angefangene Probearbeit wirklich verwerfen?",()=>{P.lauf=null;save();start();});
+  const l=document.getElementById("letzte");if(l)l.onclick=()=>auswertung(P.letzte,2);
+  document.getElementById("codeok").onclick=()=>{const c=document.getElementById("code").value.trim();if(codeHash(c)===CODE_H){P.lehrer=true;save();start();}else document.getElementById("codemsg").textContent="Der Code stimmt nicht.";};
+  const sp=document.getElementById("sperr");if(sp)sp.onclick=()=>{P.lehrer=false;save();start();};
+  window.scrollTo(0,0);
+}
+function neueArbeit(lh){P.lauf={lh,aufgaben:CFG.erzeuge(lh),antw:{},fest:{},teil:1,t:[Date.now()]};save();arbeit();}
+
+/* ---------- Eingaben zeichnen ---------- */
+const TASTEN=["x","²","·","(",")","−"];
+function itemHTML(it,k,val,korr){
+  const dis=korr?"disabled":"";const v=val==null?"":val;
+  const mark=korr?korr.html:"";
+  if(it.typ==="num"||it.typ==="term"||it.typ==="menge"){
+    const fest=!korr&&P.lauf&&P.lauf.fest&&P.lauf.fest[k];
+    const breit=it.typ==="num"?"":" breit";
+    const im=it.typ==="num"?'inputmode="decimal"':'inputmode="text" autocapitalize="off" spellcheck="false"';
+    const inp=`<input class="eing${breit} ${korr?korr.cls:""} ${fest?"fest":""}" ${im} enterkeyhint="next" autocomplete="off" data-k="${k}" data-typ="${it.typ}" value="${String(v).replace(/"/g,"&quot;")}" ${dis} ${fest?"readonly":""} aria-label="Ergebnis">`;
+    const ok=korr?"":`<button type="button" class="okbtn ${fest?"fest":""}" data-ok="${k}">${fest?"✎ ändern":"OK ➜"}</button>`;
+    const tasten=(!korr&&it.typ==="term")?`<span class="tasten" data-for="${k}">${(it.tasten||TASTEN).map(t=>`<button type="button" class="taste" data-t="${t}" tabindex="-1">${t}</button>`).join("")}</span>`:"";
+    let feld;
+    if(it.bruch)feld=`<span class="fr"><span>${inp}</span><span>${it.bruch}</span></span>`;
+    else if(it.typ==="menge")feld=`${it.lbl||""} <span class="kl">{</span>${inp}<span class="kl">}</span>`;
+    else feld=(it.lbl?it.lbl+" ":"")+inp+(it.unit?` <span class="einh">${it.unit}</span>`:"")+(it.post?` ${it.post}`:"");
+    feld+=ok+tasten;
+    const hilfeT=it.hilfe||(it.prob?"als Bruch (mit /), Dezimalzahl oder in Prozent":"");const hilfe=(!korr&&hilfeT)?`<div class="ihilfe">${hilfeT}</div>`:"";
+    if(it.inline)return `<div class="item"><div class="zeile">${it.pre} ${feld}${mark}</div>${hilfe}</div>`;
+    return `<div class="item">${it.pre?`<div class="itext">${it.pre}</div>`:""}${it.svg?`<div class="fig">${it.svg}</div>`:""}<div class="zeile">${feld}${mark}</div>${hilfe}</div>`;}
+  if(it.inline){return `<div class="item"><div class="zeile">${it.pre}<select data-k="${k}" ${dis} class="${korr?korr.cls:""}"><option value=""> ? </option>${it.opts.map((o,i)=>`<option value="${i}" ${String(v)===String(i)?"selected":""}>${o}</option>`).join("")}</select>${it.post||""}${mark}</div></div>`;}
+  return `<div class="item">${it.pre?`<div class="itext">${it.pre}</div>`:""}${it.svg?`<div class="fig">${it.svg}</div>`:""}<div class="wahl">${it.opts.map((o,i)=>`<button type="button" class="wbtn ${String(v)===String(i)?"gew":""} ${korr&&i===it.ans?"richtig":""}" data-k="${k}" data-o="${i}" ${dis}>${o}</button>`).join("")}</div>${mark}</div>`;
+}
+const vorlesen=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<svg[\s\S]*?<\/svg>/g," ").replace(/<[^>]+>/g," ").replace(/🦊/g,"").replace(/€/g," Euro").replace(/%/g," Prozent"));u.lang="de-DE";u.rate=.92;speechSynthesis.speak(u);}catch(e){}};
+function tabelleHTML(tb){return `<table class="tab"><tr>${tb.kopf.map(x=>`<th>${x}</th>`).join("")}</tr>${tb.zeilen.map(z=>`<tr>${z.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table>`;}
+function teilPunkte(t){return (t.gruppe||0)+t.items.reduce((a,i)=>a+i.pts,0)+t.selbst.reduce((a,s)=>a+s.pts,0);}
+
+/* ---------- Arbeit schreiben ---------- */
+function arbeit(){
+  const L=P.lauf;if(!L)return start();
+  const teil=L.teil;const lh=L.lh;const TT=TEILE[teil-1];
+  let h=`<div class="bar noprint"><span class="titel">Probearbeit${MEHRTEILIG?" · Teil "+teil:""}<small>${TT.name?TT.name+" · ":""}${CFG.hilfs(lh)} · ${LHname[lh]}</small></span><span id="uhr" class="fehlz"></span><button class="btn hell" id="abbr">Abbrechen</button></div>`;
+  L.aufgaben.forEach((a,ai)=>{if(a.teil!==teil)return;
+    const pts=a.teile.reduce((s,t)=>s+teilPunkte(t),0);
+    h+=`<section class="card aufg"><div class="akopf"><h3>${a.titel}</h3><span class="pkt">${deP(pts)} ${a.zusatz?"Zusatzpunkte":"P."}</span></div>`;
+    a.teile.forEach((t,ti)=>{
+      const sp=lh===3&&t.sach&&t.text.replace(/<svg[\s\S]*?<\/svg>/g,"").replace(/<[^>]+>/g,"").length>110?`<button class="laut noprint" data-laut="${ai}-${ti}" aria-label="Vorlesen">🔊</button>`:"";
+      h+=`<div class="teil">${t.lab?`<b class="lab">${t.lab}</b> `:""}<div class="ttext">${t.text}${sp}</div>${t.svg?`<div class="fig">${t.svg}</div>`:""}${t.tabelle?tabelleHTML(t.tabelle):""}${t.items.map((it,ii)=>itemHTML(it,`${ai}-${ti}-${ii}`,L.antw[`${ai}-${ti}-${ii}`],null)).join("")}${t.selbst.length?`<div class="papier">✏️ ${t.papier||("Rechenweg"+(t.sach?" und Antwortsatz":""))} auf Papier</div>`:""}</div>`;});
+    h+=`</section>`;});
+  const letzter=teil===TEILE.length;
+  h+=`<div class="bossrow noprint">${letzter?`<button class="btn gold" id="ab2">Probearbeit abgeben</button>`:`<button class="btn gold" id="ab1">Teil ${teil} abgeben – weiter zu Teil ${teil+1}</button>`}</div>`;
+  app.innerHTML=h;
+  L.fest=L.fest||{};
+  const felder=()=>[...app.querySelectorAll("input.eing,select,.wahl")];
+  const weiter=el=>{const f=felder();const i=f.indexOf(el);for(let j=i+1;j<f.length;j++){const n=f[j];if(n.tagName==="INPUT"&&n.readOnly)continue;n.scrollIntoView({block:"center",behavior:"smooth"});
+      if(n.classList.contains("wahl")){n.classList.add("blink");setTimeout(()=>n.classList.remove("blink"),900);if(document.activeElement)document.activeElement.blur();}else n.focus({preventScroll:true});return;}
+    if(document.activeElement)document.activeElement.blur();const ab=document.getElementById("ab1")||document.getElementById("ab2");if(ab)ab.scrollIntoView({block:"center",behavior:"smooth"});};
+  const festmachen=(i,an)=>{const b=app.querySelector(`[data-ok="${i.dataset.k}"]`);L.fest[i.dataset.k]=an;save();i.readOnly=an;i.classList.toggle("fest",an);if(b){b.classList.toggle("fest",an);b.textContent=an?"✎ ändern":"OK ➜";}};
+  const merke=i=>{if(i.value.includes("*"))i.value=i.value.replace(/\*/g,"·");if(i.dataset.typ==="term"&&/\^2/.test(i.value))i.value=i.value.replace(/\^2/g,"²");L.antw[i.dataset.k]=i.value;save();};
+  app.querySelectorAll("input.eing").forEach(i=>{i.addEventListener("input",()=>merke(i));
+    i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(!i.readOnly)festmachen(i,true);weiter(i);}});});
+  app.querySelectorAll(".okbtn").forEach(b=>b.addEventListener("click",()=>{const i=app.querySelector(`input.eing[data-k="${b.dataset.ok}"]`);if(i.readOnly){festmachen(i,false);i.focus();i.select();}else{festmachen(i,true);weiter(i);}}));
+  app.querySelectorAll(".taste").forEach(b=>{b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",()=>{const i=app.querySelector(`input.eing[data-k="${b.parentNode.dataset.for}"]`);if(!i||i.readOnly)return;
+    const s=i.selectionStart??i.value.length,e=i.selectionEnd??i.value.length;i.value=i.value.slice(0,s)+b.dataset.t+i.value.slice(e);i.focus();i.setSelectionRange(s+b.dataset.t.length,s+b.dataset.t.length);merke(i);});});
+  app.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{L.antw[s.dataset.k]=s.value;save();if(s.value!=="")weiter(s);}));
+  app.querySelectorAll(".wbtn").forEach(b=>b.addEventListener("click",()=>{L.antw[b.dataset.k]=b.dataset.o;save();app.querySelectorAll(`.wbtn[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle("gew",x===b));weiter(b.closest(".wahl"));}));
+  app.querySelectorAll("[data-laut]").forEach(b=>b.addEventListener("click",()=>{const [ai,ti]=b.dataset.laut.split("-").map(Number);vorlesen(L.aufgaben[ai].teile[ti].text);}));
+  document.getElementById("abbr").onclick=()=>frage("Probearbeit abbrechen? Deine Eingaben gehen verloren.",()=>{P.lauf=null;save();start();});
+  const b1=document.getElementById("ab1");if(b1)b1.onclick=()=>frage(`Teil ${teil} abgeben? Danach kannst du ihn nicht mehr ändern.`,naechsterTeil);
+  const b2=document.getElementById("ab2");if(b2)b2.onclick=()=>frage("Probearbeit jetzt abgeben?",()=>abgabe(false));
+  clearInterval(uhr);tick();uhr=setInterval(tick,1000);window.scrollTo(0,0);
+}
+function tick(){const L=P.lauf;if(!L){clearInterval(uhr);return;}
+  const rest=TEILE[L.teil-1].sek-(Date.now()-L.t[L.teil-1])/1000;
+  const u=document.getElementById("uhr");if(u){u.textContent="⏱ noch "+mmss(rest);u.classList.toggle("zuviel",rest<=300);}
+  if(rest<=0){if(L.teil<TEILE.length){naechsterTeil();frage(`Die Zeit für Teil ${L.teil-1} ist um. Jetzt geht es mit Teil ${L.teil} weiter.`,()=>{},null);}else abgabe(true);}}
+function naechsterTeil(){const L=P.lauf;L.teil++;L.t[L.teil-1]=Date.now();save();arbeit();}
+
+/* ---------- Bewerten ---------- */
+function zahl(s,prob){if(s==null)return null;s=String(s).replace(/−|–/g,"-").replace(/\s/g,"");if(!s)return null;
+  const proz=s.includes("%");
+  if(/\//.test(s)){const m=/^(-?\d+(?:[.,]\d+)?)\/(-?\d+(?:[.,]\d+)?)$/.exec(s.replace(/[^0-9,.\-\/]/g,""));if(!m)return null;const a=parseFloat(m[1].replace(",",".")),b=parseFloat(m[2].replace(",","."));return b?a/b:null;}
+  s=s.replace(/[^0-9,.\-]/g,"");if(!s||s==="-")return null;
+  if(/^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");
+  if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");
+  let v=parseFloat(s);if(!isFinite(v))return null;if(prob&&proz)v/=100;return v;}
+function bewerteItem(it,val){
+  if(it.typ==="sel"){if(val==null||val==="")return {st:"leer",p:0};return +val===it.ans?{st:"ok",p:it.pts}:{st:"falsch",p:0,hint:(it.fehlerSel||{})[+val]};}
+  if(val==null||String(val).trim()==="")return {st:"leer",p:0};
+  if(it.typ==="menge"){const a=new Set(mengeTokens(val)),b=new Set(it.ans.map(x=>mengeTokens(x)[0]));
+    const gleich=a.size===b.size&&[...b].every(x=>a.has(x));if(gleich)return {st:"ok",p:it.pts};
+    const fehlt=[...b].filter(x=>!a.has(x)).length,zuviel=[...a].filter(x=>!b.has(x)).length;
+    return {st:"falsch",p:0,hint:fehlt&&!zuviel?"Es fehlen noch Elemente in deiner Menge.":zuviel&&!fehlt?"In deiner Menge sind Elemente, die nicht dazugehören.":(it.mHint||null)};}
+  if(it.typ==="term"){const f=termParse(val);if(!f)return {st:"falsch",p:0,hint:"Dein Term ließ sich nicht lesen. Prüfe Klammern und Rechenzeichen."};
+    if(it.check){const r=it.check(val,f);if(r)return r;}
+    if(!termGleich(f,it.ans)){for(const fe of it.fehler||[])if(termGleich(f,fe.w))return {st:"falsch",p:0,hint:fe.h};return {st:"falsch",p:0};}
+    const s=String(val);
+    if(it.keineKlammer&&/[()]/.test(s))return {st:"falsch",p:0,hint:"Die Klammer ist noch nicht aufgelöst."};
+    if(anzahlSummanden(s)>it.maxTerme)return it.halb?{st:"blau",p:it.pts/2,hint:"Dein Term stimmt, ist aber noch nicht vollständig zusammengefasst."}:{st:"falsch",p:0,hint:"Dein Term ist noch nicht vollständig zusammengefasst."};
+    if(it.form==="faktor"){const m=/^([^()]*)\((.*)\)$/.exec(s.replace(/\s/g,""));const fak=m&&(m[1].replace(/[·*]$/,"")||"1");
+      if(!m||!termGleich(fak,it.faktor)&&!termGleich("-("+fak+")",it.faktor))return {st:"blau",p:it.pts/2,hint:`Richtig, aber nicht so weit wie möglich ausgeklammert. Der größte gemeinsame Faktor ist ${it.faktorText}.`};}
+    return {st:"ok",p:it.pts};}
+  const v=zahl(val,it.prob);if(v==null)return {st:"falsch",p:0,hint:"Deine Eingabe ließ sich nicht als Zahl lesen."};
+  if(Math.abs(v-it.ans)<=it.tol+1e-9)return {st:"ok",p:it.pts};
+  for(const f of it.fehler||[])if(Math.abs(v-f.w)<=Math.max(it.tol,0.005)+1e-9&&Math.abs(f.w-it.ans)>it.tol)return {st:"falsch",p:0,hint:f.h};
+  if(Math.abs(v-it.ans)<=Math.max(it.tol*10,Math.abs(it.ans)*0.01))return {st:"blau",p:it.pts/2,hint:"Knapp daneben – prüfe das Runden."};
+  if(it.prob&&Math.abs(v/100-it.ans)<=it.tol+1e-9)return {st:"blau",p:it.pts/2,hint:"Hast du das Prozentzeichen vergessen? Als Zahl ohne % wäre das viel zu groß."};
+  return {st:"falsch",p:0};}
+function richtigWert(it){if(it.typ==="sel")return it.opts[it.ans];if(it.typ==="menge")return "{ "+it.ans.join(", ")+" }";if(it.typ==="term")return it.ansText||it.ans;
+  if(it.ansText)return it.ansText;return (it.unit==="€"?eurZ(it.ans):de(it.ans,4))+(it.unit?" "+it.unit:"");}
+function auswerten(V){
+  const nT=TEILE.length;const pt=new Array(nT).fill(0);let z=0;const proSpiel={};const hints=[];
+  V.aufgaben.forEach((a,ai)=>a.teile.forEach((t,ti)=>{
+    let tp=0;const res=t.items.map((it,ii)=>{const k=`${ai}-${ti}-${ii}`;const r=bewerteItem(it,V.antw[k]);
+      if(r.hint&&r.st!=="ok")hints.push({titel:a.titel+(t.lab?" "+t.lab:""),h:r.hint});return r;});
+    if(t.gruppe){const ok=res.filter(r=>r.st==="ok").length,n=res.length;tp+=ok===n?t.gruppe:ok===n-1?t.gruppe/2:0;}
+    res.forEach(r=>tp+=r.p);
+    t.selbst.forEach((s,si)=>{if(V.selbst[`${ai}-${ti}-s${si}`])tp+=s.pts;});
+    if(a.zusatz)z+=tp;else pt[a.teil-1]+=tp;
+    if(!a.zusatz){
+      t.items.forEach((it,ii)=>{if(!it.spiel)return;const e=proSpiel[it.spiel]||(proSpiel[it.spiel]={p:0,m:0});const m=t.gruppe?t.gruppe/t.items.length:it.pts;e.m+=m;e.p+=t.gruppe?(res[ii].st==="ok"?m:0):res[ii].p;});
+      t.selbst.forEach((s,si)=>{if(!s.spiel)return;const e=proSpiel[s.spiel]||(proSpiel[s.spiel]={p:0,m:0});e.m+=s.pts;if(V.selbst[`${ai}-${ti}-s${si}`])e.p+=s.pts;});}
+  }));
+  const r2=x=>Math.round(x*2)/2;const ptr=pt.map(r2);z=r2(z);const m=CFG.punkte(V.lh);const max=m.teile.reduce((a,b)=>a+b,0);const sum=ptr.reduce((a,b)=>a+b,0);
+  const pz=Math.min(100,(sum+z)/max*100);
+  return {pt:ptr,sum,z,max,pz,note:noteVon(pz),proSpiel,hints,teilMax:m.teile};
+}
+function abgabe(zeit){clearInterval(uhr);const L=P.lauf;
+  const d=new Date();const V={lh:L.lh,aufgaben:L.aufgaben,antw:L.antw,selbst:{},datum:`${d.getDate()}.${d.getMonth()+1}.`,zeit,nr:P.versuche.length};
+  P.letzte=V;P.lauf=null;const E=auswerten(V);P.versuche.push({datum:V.datum,lh:V.lh,p:E.sum,z:E.z,max:E.max,pz:E.pz,note:E.note});save();
+  auswertung(V,1);}
+function speichereVersuch(V){const E=auswerten(V);const x=P.versuche[V.nr];if(x)Object.assign(x,{p:E.sum,z:E.z,pz:E.pz,note:E.note});P.letzte=V;save();}
+
+/* ---------- Auswertung ---------- */
+function korrHTML(V,nurAnsicht){
+  let h="";
+  V.aufgaben.forEach((a,ai)=>{
+    h+=`<section class="card aufg korr"><div class="akopf"><h3>${a.titel}${MEHRTEILIG?` <small>· Teil ${a.teil}</small>`:""}</h3></div>`;
+    a.teile.forEach((t,ti)=>{
+      h+=`<div class="teil">${t.lab?`<b class="lab">${t.lab}</b> `:""}<div class="ttext">${t.text}</div>${t.svg?`<div class="fig">${t.svg}</div>`:""}${t.tabelle?tabelleHTML(t.tabelle):""}`;
+      t.items.forEach((it,ii)=>{const k=`${ai}-${ti}-${ii}`;const r=bewerteItem(it,V.antw[k]);
+        const cls=r.st==="ok"?"gut":r.st==="blau"?"blau":"schlecht";
+        const mk=r.st==="ok"?` <span class="mk gut">✓</span>`:`<span class="mk ${r.st==="blau"?"blau":"schlecht"}">${r.st==="leer"?"keine Antwort":"✗"} · richtig: <b>${richtigWert(it)}</b></span>${r.hint?`<div class="hint">💡 ${r.hint}</div>`:""}`;
+        h+=itemHTML(it,k,V.antw[k],{cls,html:mk});});
+      h+=`<div class="loes"><div class="ltitel">Musterlösung</div>${t.loes}</div>`;
+      if(t.selbst.length){h+=`<div class="selbst"><div class="ltitel">Vergleiche mit deinem Rechenweg und hake ehrlich ab:</div>${t.selbst.map((s,si)=>{const k=`${ai}-${ti}-s${si}`;return `<label class="hk"><input type="checkbox" data-s="${k}" ${V.selbst[k]?"checked":""} ${nurAnsicht?"disabled":""}> ${s.text} <span class="pkt">${deP(s.pts)} P.</span></label>`;}).join("")}</div>`;}
+      h+=`</div>`;});
+    h+=`</section>`;});
+  return h;
+}
+function auswertung(V,schritt){
+  clearInterval(uhr);const E=auswerten(V);
+  let h="";
+  if(schritt===1){
+    h+=`<section class="card"><h2 style="margin:0">Schritt 1: Korrigiere deine Rechenwege</h2><p class="frage" style="font-weight:400">${V.zeit?"Die Zeit ist abgelaufen – deine Arbeit wurde abgegeben. ":""}Die Ergebnisse hat der Computer schon geprüft. Vergleiche jetzt deine Rechenwege und Antwortsätze mit der Musterlösung und hake ab, was bei dir stimmt. Sei ehrlich – sonst stimmt die Prognose nicht!</p><div class="zstand" id="zstand"></div></section>`;
+    h+=korrHTML(V,false);
+    h+=`<div class="bossrow noprint"><button class="btn gold" id="fertig">Fertig – zur Auswertung</button></div>`;
+    app.innerHTML=h;
+    const upd=()=>{const e=auswerten(V);document.getElementById("zstand").innerHTML=`Zwischenstand: <b>${deP(e.sum)} von ${e.max} Punkten</b>${e.z?` + ${deP(e.z)} Zusatzpunkte`:""}`;};
+    app.querySelectorAll("[data-s]").forEach(c=>c.addEventListener("change",()=>{V.selbst[c.dataset.s]=c.checked;speichereVersuch(V);upd();}));
+    upd();
+    document.getElementById("fertig").onclick=()=>{speichereVersuch(V);auswertung(V,2);};
+    window.scrollTo(0,0);return;}
+  T=ladeJ(TKEY,{stars:{},lehrer:false});T.stars=T.stars||{};
+  const need=NEED[V.lh];
+  const liste=ALLE.filter(id=>E.proSpiel[id]&&E.proSpiel[id].m>0).map(id=>{const e=E.proSpiel[id];return Object.assign({q:e.p/e.m,p:e.p,m:e.m},SPIEL[id]);}).sort((a,b)=>a.q-b.q);
+  const ampel=q=>q>=0.8?"gruen":q>=0.5?"gelb":"rot";
+  h+=`<section class="card ergebnis"><div class="ekopf"><div><div class="etag">Probearbeit · ${LHname[V.lh]} · ${V.datum}</div><h2>Deine Auswertung</h2>
+    <div class="epkt"><b>${deP(E.sum)}</b> von ${E.max} Punkten${E.z?` <span class="zp">+ ${deP(E.z)} Zusatzpunkte</span>`:""}</div>
+    <div class="teilp">${MEHRTEILIG?E.pt.map((p,i)=>`Teil ${i+1}: ${deP(p)} von ${E.teilMax[i]} P.`).join(" · ")+" · ":""}${Math.round(E.pz)} %</div></div>
+    <div class="notebox n${E.note}"><small>Prognose</small><b>${E.note}</b></div></div>
+    <p class="klein">Die Note ist nur eine Prognose: ab 91,5 % Note 1, ab 80 % Note 2, ab 60 % Note 3, ab 45 % Note 4, ab 25 % Note 5. Zusatzpunkte zählen mit.</p></section>`;
+  h+=`<section class="card"><h2 style="margin:0">Das solltest du noch üben</h2><p class="klein">Rot zuerst, dann Gelb. Für ${LHname[V.lh]} brauchst du in jedem deiner Spiele ${sternR(need,need)}.</p><div class="empf">`;
+  const zuUeben=liste.filter(x=>x.q<0.8);
+  if(!zuUeben.length)h+=`<div class="emp gruen"><span class="amp"></span><div><b>Super! 🦊</b> In allen Spielen hast du mindestens 80 % geschafft. Hol dir im Trainer Bonussterne oder probier das Master-Level.</div></div>`;
+  zuUeben.forEach(x=>{const s=stars(x.id);h+=`<div class="emp ${ampel(x.q)}"><span class="amp"></span><div><b>Spiel ${x.nr} „${x.name}“</b> <span class="klein">(Level ${x.lv} ${x.lvname}) · ${deP(x.p)} von ${deP(x.m)} P.</span><br>${s<need?`Du hast dort ${sternR(s,3)} – spiele, bis du ${sternR(need,3)} hast.`:(s>=3?`Du hast dort schon ${sternR(s,3)}. Spiele trotzdem noch eine Runde – das bringt Bonussterne.`:`Du hast dort schon ${sternR(s,3)}. Spiele trotzdem noch eine Runde zum Wiederholen.`)}</div></div>`;});
+  h+=`</div>`;
+  const gut=liste.filter(x=>x.q>=0.8);
+  if(gut.length)h+=`<details class="gutliste"><summary>Das sitzt schon (${gut.length} Spiele)</summary>${gut.map(x=>`<div class="emp gruen"><span class="amp"></span><div>Spiel ${x.nr} „${x.name}“ · ${deP(x.p)} von ${deP(x.m)} P.</div></div>`).join("")}</details>`;
+  h+=`<div class="bossrow noprint"><a class="btn" href="../">Zum Trainer</a></div></section>`;
+  if(E.hints.length){const uniq=[];E.hints.forEach(x=>{if(!uniq.some(u=>u.h===x.h))uniq.push(x);});
+    h+=`<section class="card"><h2 style="margin:0">Diese Fehler sind dir passiert</h2>${uniq.map(x=>`<div class="hint">💡 <b>${x.titel}:</b> ${x.h}</div>`).join("")}</section>`;}
+  h+=`<div class="bossrow noprint"><button class="btn gold" id="druck">🖨 Auswertung drucken</button><button class="btn hell" id="korr">Rechenwege nochmal ansehen</button><button class="btn hell" id="neu">Zur Startseite</button></div>`;
+  h+=`<details class="alle"><summary class="noprint">Alle Aufgaben mit Lösungen</summary>${korrHTML(V,true)}</details>`;
+  app.innerHTML=h;
+  document.getElementById("druck").onclick=()=>{const d=app.querySelector("details.alle");if(d)d.open=true;try{window.print();}catch(e){}};
+  document.getElementById("korr").onclick=()=>auswertung(V,1);
+  document.getElementById("neu").onclick=start;
+  window.scrollTo(0,0);
+}
+start();
+
+})();
+</script>
+</body></html>
